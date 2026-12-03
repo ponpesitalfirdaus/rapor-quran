@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Rapor Learning Qur'an - SMP IT Fitrah Insani</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Amiri & Times-like Serif untuk cetak -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS (xlsx) untuk Export & Import Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2pdf.js untuk Export PDF langsung -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Gaya Khusus Dokumen Rapor (Identik dengan Gambar Contoh) */
+        .rapor-sheet {
+            font-family: 'Times New Roman', Times, serif;
+            background: #ffffff;
+            color: #000000;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 10mm 12mm;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .rapor-kop {
+            border-bottom: 3px double #1e3a8a;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+
+        .rapor-kop-title {
+            font-family: 'Times New Roman', Times, serif;
+            color: #1e3a8a;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .rapor-kop-sub {
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .rapor-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .rapor-table th, .rapor-table td {
+            border: 1px solid #000000;
+            padding: 3px 6px;
+            vertical-align: middle;
+        }
+
+        .rapor-table th {
+            font-weight: bold;
+            text-align: center;
+            background-color: #ffffff;
+        }
+
+        .bg-rapor-yellow {
+            background-color: #ffff00 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .bg-rapor-gold {
+            background-color: #ffc000 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .rapor-box {
+            border: 1px solid #000000;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Print Media Query untuk Cetak Browser Presisi A4/F4 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: white;
+            }
+            .rapor-sheet {
+                box-shadow: none !important;
+                margin: 0 !important;
+                width: 100% !important;
+                min-height: auto !important;
+                padding: 6mm 8mm !important;
+                page-break-after: always;
+            }
+            .rapor-sheet:last-child {
+                page-break-after: auto;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Modal Custom Konfirmasi / Info -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Judul Modal</h3>
+            </div>
+            <div id="modal-body" class="text-sm text-slate-600 mb-6 leading-relaxed"></div>
+            <div class="flex justify-end gap-2" id="modal-actions">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold text-xl shadow-inner">
+                        <i class="fa-solid fa-book-quran"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">E-Rapor Learning Qur'an</h1>
+                        <p class="text-xs text-emerald-200" id="header-school-name">SMP ISLAM TERPADU FITRAH INSANI</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1 sm:gap-2 bg-emerald-950/50 p-1 rounded-xl border border-emerald-700/50 overflow-x-auto">
+                    <button onclick="switchTab('input')" id="tab-btn-input" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 text-emerald-950 shadow transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-pen-to-square"></i> Input Nilai
+                    </button>
+                    <button onclick="switchTab('preview')" id="tab-btn-preview" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-file-pdf"></i> Pratinjau & Cetak Rapor
+                    </button>
+                    <button onclick="switchTab('santri')" id="tab-btn-santri" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-users"></i> Data Santri & Rekap
+                    </button>
+                    <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-gear"></i> Pengaturan & Kolaborasi
+                    </button>
+                </nav>
+
+                <!-- Active Teacher Selector & Cloud Badge -->
+                <div class="flex items-center gap-2">
+                    <div id="sync-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-950/70 border border-emerald-600/50 text-emerald-200" title="Status Penyimpanan">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
+                        <span id="sync-label">Mode Lokal + JSON</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-xl border border-white/15">
+                        <i class="fa-solid fa-chalkboard-user text-amber-300 text-xs"></i>
+                        <select id="active-teacher-select" onchange="changeActiveTeacher(this.value)" class="bg-transparent text-xs sm:text-sm font-medium text-white focus:outline-none cursor-pointer max-w-[160px] truncate">
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: FORM INPUT NILAI TAHSIN & TAHFIZH                              -->
+        <!-- ===================================================================== -->
+        <section id="tab-input" class="space-y-6">
+            <!-- Top Control Bar: Pilih Santri & Quick Stats -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Filter Kelas</label>
+                        <select id="filter-kelas-input" onchange="filterSantriDropdown()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50">
+                            <option value="ALL">Semua Kelas</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Pilih Santri / Peserta Didik</label>
+                        <div class="flex gap-2">
+                            <select id="select-santri-input" onchange="selectSantri(this.value)" class="w-full rounded-xl border border-emerald-400 bg-emerald-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500">
+                            </select>
+                            <button onclick="prevNextSantri(-1)" title="Santri Sebelumnya" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button onclick="prevNextSantri(1)" title="Santri Berikutnya" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Nilai Real-time -->
+                <div class="grid grid-cols-4 gap-2 bg-slate-900 text-white p-3 rounded-xl shrink-0">
+                    <div class="text-center px-2 border-r border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase">Tahsin</div>
+                        <div id="live-nilai-tahsin" class="text-lg font-extrabold text-amber-400">0</div>
+                    </div>
+                    <div class="text-center px-2 border-r border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase">Kuantitas</div>
+                        <div id="live-nilai-kuantitas" class="text-lg font-extrabold text-sky-400">0</div>
+                    </div>
+                    <div class="text-center px-2 border-r border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase">Kualitas</div>
+                        <div id="live-nilai-kualitas" class="text-lg font-extrabold text-emerald-400">0</div>
+                    </div>
+                    <div class="text-center px-2">
+                        <div class="text-[10px] text-slate-400 uppercase">Akhir</div>
+                        <div id="live-nilai-akhir" class="text-lg font-extrabold text-yellow-300">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biodata Singkat Santri Aktif -->
+            <div class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-lg font-bold text-amber-300" id="avatar-initials">HA</div>
+                    <div>
+                        <h2 id="info-nama" class="font-bold text-base sm:text-lg">Hafsa Alzena Solanda</h2>
+                        <p class="text-xs text-blue-200" id="info-meta">NIS: 1162 | NISN: 0171827814 | Kelas: VIII Sultan Hasanuddin | Semester Genap 2024/2025</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs bg-white/10 px-3 py-1.5 rounded-lg border border-white/15" id="info-last-updated">
+                        <i class="fa-regular fa-clock mr-1"></i> Tersimpan otomatis
+                    </span>
+                    <button onclick="switchTab('preview')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye"></i> Lihat Pratinjau Rapor
+                    </button>
+                </div>
+            </div>
+
+            <!-- GRID UTAMA INPUT: KIRI (TAHSIN & TASMI) - KANAN (TAHFIZH) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+                <!-- KOLOM KIRI: TAHSIN + TASMI & SERTIF (5 Kolom) -->
+                <div class="xl:col-span-5 space-y-6">
+                    <!-- CARD TAHSIN -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-spell-check text-amber-300"></i>
+                                <h3 class="font-bold text-sm sm:text-base tracking-wide">1. PENILAIAN TAHSIN</h3>
+                            </div>
+                            <button onclick="addTahsinRow()" class="text-xs bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 px-2.5 py-1 rounded-lg font-semibold transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Tambah Materi
+                            </button>
+                        </div>
+
+                        <div class="p-4 overflow-x-auto">
+                            <table class="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                                        <th class="p-2 text-left rounded-tl-lg">Materi Tajwid / Tahsin</th>
+                                        <th class="p-2 text-center w-20">Sumatif</th>
+                                        <th class="p-2 text-center w-20">Praktik</th>
+                                        <th class="p-2 text-center w-16">Akhir</th>
+                                        <th class="p-2 text-center w-10 rounded-tr-lg"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tahsin-tbody" class="divide-y divide-slate-200">
+                                </tbody>
+                                <tfoot>
+                                    <tr class="bg-amber-100 font-bold text-slate-900">
+                                        <td colspan="3" class="p-2.5 text-right uppercase text-xs tracking-wider">Nilai Rata-Rata Tahsin</td>
+                                        <td class="p-2.5 text-center text-base text-emerald-900" id="tahsin-total-cell">82</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- CARD TASMI & SERTIF -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center gap-2">
+                            <i class="fa-solid fa-award text-amber-400"></i>
+                            <h3 class="font-bold text-sm sm:text-base tracking-wide">3. TASMI' & SERTIFIKASI</h3>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Label Tasmi'</label>
+                                <input type="text" id="input-tasmi-label" oninput="updateExtraField('tasmiLabel', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mb-2 focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: TASMI' Juz 30">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Tasmi'</label>
+                                <input type="text" id="input-tasmi-nilai" oninput="updateExtraField('tasmiNilai', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-center text-emerald-800 focus:ring-2 focus:ring-emerald-500" placeholder="83 atau -">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Label Sertifikasi</label>
+                                <input type="text" id="input-sertif-label" oninput="updateExtraField('sertifLabel', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mb-2 focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: SERTIF">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai / Keterangan Sertif</label>
+                                <input type="text" id="input-sertif-nilai" oninput="updateExtraField('sertifNilai', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-center text-slate-800 focus:ring-2 focus:ring-emerald-500" placeholder="- atau Lulus">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD CAPAIAN KUMULATIF SEKOLAH (Untuk Paragraf 3 Deskripsi) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-teal-800 text-white px-5 py-3.5 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-amber-300"></i>
+                            <h3 class="font-bold text-sm sm:text-base tracking-wide">4. AKUMULASI HAFALAN DI SEKOLAH</h3>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <p class="text-xs text-slate-500">Data ini digunakan untuk menyusun paragraf ke-3 pada deskripsi rapor secara otomatis.</p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Total Capaian di Sekolah</label>
+                                    <input type="text" id="input-kumulatif-teks" oninput="updateExtraField('kumulatifTeks', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-500" placeholder="1 Juz 0,5 Lembar">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Rincian Juz yang Dihafal</label>
+                                    <input type="text" id="input-kumulatif-juz" oninput="updateExtraField('kumulatifJuz', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-500" placeholder="Juz 29, 28">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Target Lulusan Sekolah</label>
+                                    <input type="text" id="input-target-sekolah" oninput="updateExtraField('targetSekolah', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500" placeholder="3 juz">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Target Semester (Lembar)</label>
+                                    <input type="number" step="0.25" id="input-target-lembar" oninput="updateExtraField('targetLembar', parseFloat(this.value) || 0)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-blue-700 focus:ring-2 focus:ring-teal-500" placeholder="5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: TAHFIZH & DESKRIPSI OTOMATIS (7 Kolom) -->
+                <div class="xl:col-span-7 space-y-6">
+                    <!-- CARD TAHFIZH -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-blue-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-book-open-reader text-amber-300"></i>
+                                <h3 class="font-bold text-sm sm:text-base tracking-wide">2. PENILAIAN TAHFIZH (KUANTITAS & KUALITAS)</h3>
+                            </div>
+                            <button onclick="addTahfizhRow()" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-lg font-bold shadow transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Tambah Setoran Surat
+                            </button>
+                        </div>
+
+                        <div class="p-4 overflow-x-auto">
+                            <table class="w-full text-xs sm:text-sm border-collapse min-w-[680px]">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase">
+                                        <th class="p-2 text-left rounded-tl-lg w-44">Nama Surat (Auto)</th>
+                                        <th class="p-2 text-center w-14">No.</th>
+                                        <th class="p-2 text-center w-20">Ayat</th>
+                                        <th class="p-2 text-center w-14">Juz</th>
+                                        <th class="p-2 text-center w-20 bg-sky-50 text-sky-900">Lembar</th>
+                                        <th class="p-2 text-center w-16 bg-emerald-50 text-emerald-900">Tajwid</th>
+                                        <th class="p-2 text-center w-16 bg-emerald-50 text-emerald-900">Makhraj</th>
+                                        <th class="p-2 text-center w-16 bg-emerald-50 text-emerald-900">Lancar</th>
+                                        <th class="p-2 text-center w-14 font-bold">Nilai</th>
+                                        <th class="p-2 text-center w-8 rounded-tr-lg"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tahfizh-tbody" class="divide-y divide-slate-200">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Summary Kalkulasi Kuantitas & Kualitas -->
+                        <div class="bg-slate-50 border-t border-slate-200 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <span class="text-slate-500 block">Jumlah Capaian</span>
+                                <span class="font-extrabold text-base text-slate-800" id="sum-capaian-lembar">2.25</span> <span class="text-slate-500">Lembar</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <span class="text-slate-500 block">Persentase Capaian</span>
+                                <span class="font-extrabold text-base text-blue-700" id="sum-persentase">45%</span>
+                                <span class="text-[10px] text-slate-400 block" id="sum-target-info">dari target 5 lbr</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <span class="text-slate-500 block">Nilai Kuantitas</span>
+                                <span class="font-extrabold text-base text-sky-700" id="sum-nilai-kuantitas">80</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <span class="text-slate-500 block">Nilai Kualitas</span>
+                                <span class="font-extrabold text-base text-emerald-700" id="sum-nilai-kualitas">79</span>
+                            </div>
+                        </div>
+                        <div class="bg-amber-300/90 px-5 py-2.5 flex items-center justify-between text-slate-950 font-bold text-sm">
+                            <span>NILAI TAHFIZH: <span id="sum-nilai-tahfizh" class="text-base underline ml-1">79</span></span>
+                            <span>NILAI AKHIR TAHSIN TAHFIZH: <span id="sum-nilai-akhir-all" class="text-lg bg-slate-950 text-amber-300 px-2.5 py-0.5 rounded-lg ml-1">80</span></span>
+                        </div>
+                    </div>
+
+                    <!-- CARD GENERATOR DESKRIPSI OTOMATIS -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-gradient-to-r from-emerald-800 to-teal-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                                <h3 class="font-bold text-sm sm:text-base tracking-wide">5. DESKRIPSI RAPOR OTOMATIS (KUALITAS & KUANTITAS)</h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="flex items-center gap-1.5 text-xs bg-white/15 px-2.5 py-1 rounded-lg cursor-pointer">
+                                    <input type="checkbox" id="auto-desc-toggle" checked onchange="toggleAutoDesc(this.checked)" class="rounded text-amber-400 focus:ring-0">
+                                    <span>Mode Otomatis</span>
+                                </label>
+                                <button onclick="regenerateDescription(true)" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-1 rounded-lg font-bold transition">
+                                    <i class="fa-solid fa-rotate"></i> Refresh Narasi
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-xs font-bold text-emerald-800">Paragraf 1 — Kesimpulan Tahsin</label>
+                                    <span class="text-[11px] text-slate-400">Otomatis dari nilai materi tahsin</span>
+                                </div>
+                                <textarea id="desc-p1" rows="2" oninput="manualEditDesc(0, this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500"></textarea>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-xs font-bold text-blue-800">Paragraf 2 — Kesimpulan Kuantitas & Kualitas Semester Ini</label>
+                                    <span class="text-[11px] text-slate-400">Otomatis dari capaian lembar, target, & rata-rata kualitas</span>
+                                </div>
+                                <textarea id="desc-p2" rows="2" oninput="manualEditDesc(1, this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500"></textarea>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-xs font-bold text-teal-800">Paragraf 3 — Kesimpulan Capaian Kumulatif di Sekolah</label>
+                                    <span class="text-[11px] text-slate-400">Otomatis dari akumulasi juz & target lulusan</span>
+                                </div>
+                                <textarea id="desc-p3" rows="2" oninput="manualEditDesc(2, this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PRATINJAU RAPOR & EKSPOR PDF / EXCEL                           -->
+        <!-- ===================================================================== -->
+        <section id="tab-preview" class="hidden space-y-5">
+            <!-- Toolbar Aksi Cetak & Unduh -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Santri:</label>
+                    <select id="preview-santri-select" onchange="selectSantri(this.value)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-slate-50">
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportSingleExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-excel"></i> Unduh Excel Rapor Ini
+                    </button>
+                    <button onclick="exportSinglePDF()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf"></i> Unduh PDF (1 Santri)
+                    </button>
+                    <button onclick="printSingleRapor()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> Cetak / Print
+                    </button>
+                    <button onclick="printBatchAllRapor()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> Cetak Semua Santri (Batch)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Render Rapor Kertas A4 -->
+            <div class="overflow-x-auto pb-8">
+                <div id="print-area">
+                    <!-- Rapor akan dirender di sini oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: MANAJEMEN DATA SANTRI & REKAPITULASI NILAI                     -->
+        <!-- ===================================================================== -->
+        <section id="tab-santri" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Manajemen Data Santri & Rekapitulasi Nilai</h2>
+                    <p class="text-xs text-slate-500">Kelola daftar santri, import massal dari Excel/CSV, dan ekspor rekap nilai seluruh santri.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openAddSantriModal()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Santri Baru
+                    </button>
+                    <label class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i> Import Santri (Excel/CSV)
+                        <input type="file" accept=".xlsx,.xls,.csv" onchange="importSantriExcel(event)" class="hidden">
+                    </label>
+                    <button onclick="downloadTemplateImport()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Template Import
+                    </button>
+                    <button onclick="exportRekapAllExcel()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-table"></i> Unduh Rekap Semua Nilai (.xlsx)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Santri -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-santri-table" oninput="renderSantriTable()" placeholder="Cari nama, NIS, atau kelas..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="text-xs text-slate-500 font-medium">
+                        Total Santri Terdaftar: <span id="total-santri-count" class="font-bold text-slate-800">0</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                            <tr>
+                                <th class="p-3">No</th>
+                                <th class="p-3">Nama Peserta Didik</th>
+                                <th class="p-3">NIS / NISN</th>
+                                <th class="p-3">Kelas</th>
+                                <th class="p-3 text-center">Tahsin</th>
+                                <th class="p-3 text-center">Capaian</th>
+                                <th class="p-3 text-center">Kuantitas</th>
+                                <th class="p-3 text-center">Kualitas</th>
+                                <th class="p-3 text-center">Akhir</th>
+                                <th class="p-3 text-center">Penginput</th>
+                                <th class="p-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="santri-list-tbody" class="divide-y divide-slate-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: PENGATURAN SEKOLAH, GURU, KOLABORASI & PANDUAN GITHUB          -->
+        <!-- ===================================================================== -->
+        <section id="tab-settings" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- 1. Pengaturan Kop Surat & Sekolah -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-school text-emerald-700 text-lg"></i>
+                        <h3 class="font-bold text-base text-slate-800">Identitas Sekolah & Kop Rapor</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah (Kop Utama)</label>
+                            <input type="text" id="set-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat & Telepon Sekolah</label>
+                            <input type="text" id="set-school-address" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Laporan Rapor</label>
+                            <input type="text" id="set-report-title" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
+                            <input type="text" id="set-kepsek-name" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NIP Kepala Sekolah</label>
+                            <input type="text" id="set-kepsek-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat & Tanggal Rapor</label>
+                            <input type="text" id="set-report-date" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Rumus Nilai Kuantitas</label>
+                            <select id="set-kuantitas-formula" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                                <option value="fitrah">Standar Fitrah Insani (45% -> 80, 100% -> 100)</option>
+                                <option value="kkm75">Proporsional KKM 75 (0% -> 75, 100% -> 100)</option>
+                                <option value="pure">Murni Persentase (Sesuai % Capaian)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Logo Kiri (Sekolah)</label>
+                            <input type="file" accept="image/*" onchange="uploadLogo('left', event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Logo Kanan (JSIT / Yayasan)</label>
+                            <input type="file" accept="image/*" onchange="uploadLogo('right', event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button onclick="saveSchoolSettings()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow transition">
+                            <i class="fa-solid fa-save mr-1"></i> Simpan Pengaturan Sekolah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Manajemen Daftar Guru -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-blue-700 text-lg"></i>
+                            <h3 class="font-bold text-base text-slate-800">Daftar Guru Learning Qur'an</h3>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="new-teacher-name" placeholder="Nama & Gelar Guru (cth: Ahmad Khaetami, S.Pd.)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <input type="text" id="new-teacher-role" placeholder="Jabatan (cth: Guru Tahfizh)" class="w-40 rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <button onclick="addTeacher()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">Tambah</button>
+                    </div>
+
+                    <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden" id="teacher-list-container">
+                    </div>
+                </div>
+
+                <!-- 3. Kolaborasi Multi-Guru & Sinkronisasi Cloud / JSON Merge -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-cloud-arrow-up text-amber-600 text-lg"></i>
+                        <h3 class="font-bold text-base text-slate-800">Kolaborasi Multi-Guru (Gabung Data & Cloud)</h3>
+                    </div>
+
+                    <!-- Mode Offline / Gabung File JSON Antar Guru -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+                        <h4 class="font-bold text-sm text-amber-900"><i class="fa-solid fa-code-merge mr-1"></i> Opsi A: Gabung Data Antar Guru (Tanpa Server / Offline-First)</h4>
+                        <p class="text-xs text-amber-800 leading-relaxed">
+                            Guru Tahsin & Guru Tahfizh bisa mengisi di laptop masing-masing, lalu klik <b>Ekspor Backup JSON</b>. Admin/Koordinator tinggal klik <b>Gabung (Merge) File Guru</b> untuk menyatukan seluruh nilai tanpa saling menimpa!
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> Ekspor Backup JSON
+                            </button>
+                            <label class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-code-merge"></i> Gabung (Merge) Data Guru (.json)
+                                <input type="file" accept=".json" onchange="mergeBackupJSON(event)" class="hidden">
+                            </label>
+                            <button onclick="resetToSampleData()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                                <i class="fa-solid fa-rotate-left"></i> Muat Data Contoh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mode Cloud Real-Time Firebase -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2">
+                        <h4 class="font-bold text-sm text-blue-900"><i class="fa-solid fa-bolt mr-1"></i> Opsi B: Mode Cloud Real-Time (Firebase Firestore)</h4>
+                        <p class="text-xs text-blue-800 leading-relaxed">
+                            Ingin semua guru menginput bersamaan secara langsung (real-time) dari HP/Laptop saat di-deploy di GitHub Pages? Tempelkan objek <code>firebaseConfig</code> JSON dari Firebase Console Anda di bawah ini:
+                        </p>
+                        <textarea id="firebase-config-input" rows="3" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}' class="w-full rounded-xl border border-blue-300 p-2 text-xs font-mono bg-white"></textarea>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="connectFirebaseCloud()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition">
+                                <i class="fa-solid fa-plug"></i> Hubungkan Cloud Real-Time
+                            </button>
+                            <button onclick="disconnectFirebaseCloud()" class="px-3.5 py-2 rounded-xl bg-white border border-blue-300 text-blue-800 text-xs font-semibold transition">
+                                Putuskan Cloud (Kembali Lokal)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Panduan Singkat Deploy ke GitHub Pages -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-brands fa-github text-slate-900 text-xl"></i>
+                        <h3 class="font-bold text-base text-slate-800">Panduan Deploy Gratis ke GitHub Pages</h3>
+                    </div>
+                    <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+                        <li>Simpan kode aplikasi ini sebagai satu file bernama <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-emerald-700 font-bold">index.html</code>.</li>
+                        <li>Buat repository baru di <b>GitHub.com</b> (misal: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">rapor-quran-fitrahinsani</code>).</li>
+                        <li>Klik <b>Add file &rarr; Upload files</b>, lalu unggah file <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">index.html</code> tersebut dan klik <b>Commit changes</b>.</li>
+                        <li>Buka tab <b>Settings &rarr; Pages</b> di repository GitHub Anda.</li>
+                        <li>Pada bagian <b>Branch</b>, pilih <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">main</code> dan folder <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">/ (root)</code>, lalu klik <b>Save</b>.</li>
+                        <li>Dalam 1 menit, link aplikasi sekolah Anda siap diakses oleh seluruh guru dari HP maupun Laptop!</li>
+                    </ol>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Datalist 114 Surat Al-Qur'an untuk Autocomplete Cepat -->
+    <datalist id="surah-datalist"></datalist>
+
+    <!-- SCRIPT UTAMA APLIKASI -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Ekspos fungsi Firebase ke window agar bisa dipakai fungsi non-module
+        window._fbModules = { initializeApp, getAuth, signInAnonymously, getFirestore, doc, setDoc, onSnapshot, collection };
+    </script>
+
+    <script>
+        // =========================================================================
+        // 1. DATABASE 114 SURAT AL-QUR'AN (NOMOR, NAMA, JUZ UTAMA)
+        // =========================================================================
+        const QURAN_SURAHS = [
+            { no: 1, name: "Al-Fatihah", juz: 1 }, { no: 2, name: "Al-Baqarah", juz: 1 }, { no: 3, name: "Ali 'Imran", juz: 3 },
+            { no: 4, name: "An-Nisa'", juz: 4 }, { no: 5, name: "Al-Ma'idah", juz: 6 }, { no: 6, name: "Al-An'am", juz: 7 },
+            { no: 7, name: "Al-A'raf", juz: 8 }, { no: 8, name: "Al-Anfal", juz: 9 }, { no: 9, name: "At-Taubah", juz: 10 },
+            { no: 10, name: "Yunus", juz: 11 }, { no: 11, name: "Hud", juz: 11 }, { no: 12, name: "Yusuf", juz: 12 },
+            { no: 13, name: "Ar-Ra'd", juz: 13 }, { no: 14, name: "Ibrahim", juz: 13 }, { no: 15, name: "Al-Hijr", juz: 14 },
+            { no: 16, name: "An-Nahl", juz: 14 }, { no: 17, name: "Al-Isra'", juz: 15 }, { no: 18, name: "Al-Kahf", juz: 15 },
+            { no: 19, name: "Maryam", juz: 16 }, { no: 20, name: "Ta-Ha", juz: 16 }, { no: 21, name: "Al-Anbiya'", juz: 17 },
+            { no: 22, name: "Al-Hajj", juz: 17 }, { no: 23, name: "Al-Mu'minun", juz: 18 }, { no: 24, name: "An-Nur", juz: 18 },
+            { no: 25, name: "Al-Furqan", juz: 18 }, { no: 26, name: "Asy-Syu'ara'", juz: 19 }, { no: 27, name: "An-Naml", juz: 19 },
+            { no: 28, name: "Al-Qasas", juz: 20 }, { no: 29, name: "Al-'Ankabut", juz: 20 }, { no: 30, name: "Ar-Rum", juz: 21 },
+            { no: 31, name: "Luqman", juz: 21 }, { no: 32, name: "As-Sajdah", juz: 21 }, { no: 33, name: "Al-Ahzab", juz: 21 },
+            { no: 34, name: "Saba'", juz: 22 }, { no: 35, name: "Fatir", juz: 22 }, { no: 36, name: "Ya-Sin", juz: 22 },
+            { no: 37, name: "As-Saffat", juz: 23 }, { no: 38, name: "Sad", juz: 23 }, { no: 39, name: "Az-Zumar", juz: 23 },
+            { no: 40, name: "Ghafir", juz: 24 }, { no: 41, name: "Fussilat", juz: 24 }, { no: 42, name: "Asy-Syura", juz: 25 },
+            { no: 43, name: "Az-Zukhruf", juz: 25 }, { no: 44, name: "Ad-Dukhan", juz: 25 }, { no: 45, name: "Al-Jasiyah", juz: 25 },
+            { no: 46, name: "Al-Ahqaf", juz: 26 }, { no: 47, name: "Muhammad", juz: 26 }, { no: 48, name: "Al-Fath", juz: 26 },
+            { no: 49, name: "Al-Hujurat", juz: 26 }, { no: 50, name: "Qaf", juz: 26 }, { no: 51, name: "Az-Zariyat", juz: 26 },
+            { no: 52, name: "At-Tur", juz: 27 }, { no: 53, name: "An-Najm", juz: 27 }, { no: 54, name: "Al-Qamar", juz: 27 },
+            { no: 55, name: "Ar-Rahman", juz: 27 }, { no: 56, name: "Al-Waqi'ah", juz: 27 }, { no: 57, name: "Al-Hadid", juz: 27 },
+            { no: 58, name: "Al-Mujadalah", juz: 28 }, { no: 59, name: "Al-Hasyr", juz: 28 }, { no: 60, name: "Al-Mumtahanah", juz: 28 },
+            { no: 61, name: "As-Saff", juz: 28 }, { no: 62, name: "Al-Jumu'ah", juz: 28 }, { no: 63, name: "Al-Munafiqun", juz: 28 },
+            { no: 64, name: "At-Taghabun", juz: 28 }, { no: 65, name: "At-Talaq", juz: 28 }, { no: 66, name: "At-Tahrim", juz: 28 },
+            { no: 67, name: "Al-Mulk", juz: 29 }, { no: 68, name: "Al-Qalam", juz: 29 }, { no: 69, name: "Al-Haqah", juz: 29 },
+            { no: 70, name: "Al-Ma'arij", juz: 29 }, { no: 71, name: "Nuh", juz: 29 }, { no: 72, name: "Al-Jinn", juz: 29 },
+            { no: 73, name: "Al-Muzzammil", juz: 29 }, { no: 74, name: "Al-Muddassir", juz: 29 }, { no: 75, name: "Al-Qiyamah", juz: 29 },
+            { no: 76, name: "Al-Insan", juz: 29 }, { no: 77, name: "Al-Mursalat", juz: 29 }, { no: 78, name: "An-Naba'", juz: 30 },
+            { no: 79, name: "An-Nazi'at", juz: 30 }, { no: 80, name: "'Abasa", juz: 30 }, { no: 81, name: "At-Takwir", juz: 30 },
+            { no: 82, name: "Al-Infitar", juz: 30 }, { no: 83, name: "Al-Mutaffifin", juz: 30 }, { no: 84, name: "Al-Insyiqaq", juz: 30 },
+            { no: 85, name: "Al-Buruj", juz: 30 }, { no: 86, name: "At-Tariq", juz: 30 }, { no: 87, name: "Al-A'la", juz: 30 },
+            { no: 88, name: "Al-Ghasyiyah", juz: 30 }, { no: 89, name: "Al-Fajr", juz: 30 }, { no: 90, name: "Al-Balad", juz: 30 },
+            { no: 91, name: "Asy-Syams", juz: 30 }, { no: 92, name: "Al-Lail", juz: 30 }, { no: 93, name: "Ad-Duha", juz: 30 },
+            { no: 94, name: "Asy-Syarh", juz: 30 }, { no: 95, name: "At-Tin", juz: 30 }, { no: 96, name: "Al-'Alaq", juz: 30 },
+            { no: 97, name: "Al-Qadr", juz: 30 }, { no: 98, name: "Al-Bayyinah", juz: 30 }, { no: 99, name: "Az-Zalzalah", juz: 30 },
+            { no: 100, name: "Al-'Adiyat", juz: 30 }, { no: 101, name: "Al-Qari'ah", juz: 30 }, { no: 102, name: "At-Takasur", juz: 30 },
+            { no: 103, name: "Al-'Asr", juz: 30 }, { no: 104, name: "Al-Humazah", juz: 30 }, { no: 105, name: "Al-Fil", juz: 30 },
+            { no: 106, name: "Quraisy", juz: 30 }, { no: 107, name: "Al-Ma'un", juz: 30 }, { no: 108, name: "Al-Kausar", juz: 30 },
+            { no: 109, name: "Al-Kafirun", juz: 30 }, { no: 110, name: "An-Nasr", juz: 30 }, { no: 111, name: "Al-Lahab", juz: 30 },
+            { no: 112, name: "Al-Ikhlas", juz: 30 }, { no: 113, name: "Al-Falaq", juz: 30 }, { no: 114, name: "An-Nas", juz: 30 }
+        ];
+
+        // =========================================================================
+        // 2. DATA DEFAULT & STATE APLIKASI (PERSIS SEPERTI GAMBAR CONTOH)
+        // =========================================================================
+        const STORAGE_KEY = 'erapor_quran_fitrah_insani_v1';
+        const FB_CONFIG_KEY = 'erapor_quran_fb_config_v1';
+
+        const DEFAULT_STATE = {
+            school: {
+                name: "SMP ISLAM TERPADU FITRAH INSANI",
+                address: "Jalan Imam Bonjol gang Pinang No. 12 Langkapura baru Langkapura Bandarlampung 0721-7695049",
+                reportTitle: "LAPORAN TENGAH SEMESTER LEARNING QUR'AN",
+                kepsekName: "Atikah Nurbaiti, S.Si., Gr.",
+                kepsekNik: "201707 13 12 024",
+                reportDate: "Bandarlampung, 13 Desember 2024",
+                kuantitasFormula: "fitrah",
+                logoLeft: "",
+                logoRight: ""
+            },
+            teachers: [
+                { id: "t1", name: "Ahmad Khaetami, S.Pd.", role: "Guru Learning Quran" },
+                { id: "t2", name: "Ustadzah Nurul Hidayah, S.Pd.I.", role: "Guru Learning Quran" },
+                { id: "t3", name: "Ustadz Muhammad Farhan, Lc.", role: "Koordinator Tahfizh" }
+            ],
+            activeTeacherId: "t1",
+            activeSantriId: "s1",
+            santriList: [
+                {
+                    id: "s1",
+                    nama: "Hafsa Alzena Solanda",
+                    nis: "1162",
+                    nisn: "0171827814",
+                    kelas: "VIII Sultan Hasanuddin",
+                    semester: "Genap",
+                    tahunPelajaran: "2024/2025",
+                    teacherId: "t1",
+                    updatedAt: Date.now(),
+                    tahsin: [
+                        { materi: "Ghunnah", sumatif: 82, praktik: 85 },
+                        { materi: "Hukum Nun Sukun dan Tanwin", sumatif: 85, praktik: 80 },
+                        { materi: "Hukum Mim Sukun", sumatif: 80, praktik: 87 },
+                        { materi: "Mad Ashli dan Mad Far'i", sumatif: 80, praktik: 80 }
+                    ],
+                    tahfizh: [
+                        { noSurat: 71, namaSurat: "Nuh", ayat: "1-28", juz: 29, lembar: 0.75, tajwid: 75, makhraj: 78, kelancaran: 80 },
+                        { noSurat: 70, namaSurat: "Al-Ma'arij", ayat: "1-44", juz: 29, lembar: 0.75, tajwid: 80, makhraj: 80, kelancaran: 87 },
+                        { noSurat: 69, namaSurat: "Al-Haqah", ayat: "1-15", juz: 29, lembar: 0.25, tajwid: 80, makhraj: 82, kelancaran: 88 },
+                        { noSurat: 69, namaSurat: "Al-Haqah", ayat: "32-52", juz: 29, lembar: 0.25, tajwid: 80, makhraj: 80, kelancaran: 78 },
+                        { noSurat: 68, namaSurat: "Al-Qalam", ayat: "1-16", juz: 29, lembar: 0.25, tajwid: 80, makhraj: 80, kelancaran: 80 }
+                    ],
+                    targetLembar: 5,
+                    tasmiLabel: "TASMI' Juz 30",
+                    tasmiNilai: "83",
+                    sertifLabel: "SERTIF",
+                    sertifNilai: "-",
+                    kumulatifTeks: "1 Juz 0,5 Lembar",
+                    kumulatifJuz: "Juz 29, 28",
+                    targetSekolah: "3 juz",
+                    autoDesc: true,
+                    deskripsi: [
+                        "Ananda sudah dapat memahami dan menerapkan bacaan ghunnah, hukum nun sukun atau tanwin, mim sukun, dan mad asli serta mad far'i.",
+                        "Selama 3 bulan di semester genap, ananda telah menyetorkan hafalan sebanyak 2,25 lembar dari target hafalan 5 lembar (45%) dengan kualitas bacaan tajwid, makhraj, dan kelancaran yang baik.",
+                        "Selama di SMP IT Fitrah Insani Ananda telah menyetorkan hafalan sebanyak 1 Juz 0,5 Lembar (Juz 29, 28). Adapun target hafalan di SMP IT Fitrah Insani adalah menyetorkan hafalan sebanyak 3 juz."
+                    ]
+                },
+                {
+                    id: "s2",
+                    nama: "Muhammad Fatih Al-Ghifari",
+                    nis: "1163",
+                    nisn: "0171827815",
+                    kelas: "VIII Sultan Hasanuddin",
+                    semester: "Genap",
+                    tahunPelajaran: "2024/2025",
+                    teacherId: "t1",
+                    updatedAt: Date.now() - 10000,
+                    tahsin: [
+                        { materi: "Ghunnah", sumatif: 88, praktik: 90 },
+                        { materi: "Hukum Nun Sukun dan Tanwin", sumatif: 86, praktik: 88 },
+                        { materi: "Hukum Mim Sukun", sumatif: 85, praktik: 87 },
+                        { materi: "Mad Ashli dan Mad Far'i", sumatif: 84, praktik: 86 }
+                    ],
+                    tahfizh: [
+                        { noSurat: 78, namaSurat: "An-Naba'", ayat: "1-40", juz: 30, lembar: 1.5, tajwid: 88, makhraj: 86, kelancaran: 90 },
+                        { noSurat: 79, namaSurat: "An-Nazi'at", ayat: "1-46", juz: 30, lembar: 1.5, tajwid: 85, makhraj: 87, kelancaran: 88 },
+                        { noSurat: 80, namaSurat: "'Abasa", ayat: "1-42", juz: 30, lembar: 1.0, tajwid: 86, makhraj: 85, kelancaran: 89 }
+                    ],
+                    targetLembar: 5,
+                    tasmiLabel: "TASMI' Juz 30",
+                    tasmiNilai: "89",
+                    sertifLabel: "SERTIF",
+                    sertifNilai: "Lulus",
+                    kumulatifTeks: "2 Juz 1 Lembar",
+                    kumulatifJuz: "Juz 30, 29, 28",
+                    targetSekolah: "3 juz",
+                    autoDesc: true,
+                    deskripsi: ["", "", ""]
+                }
+            ]
+        };
+
+        let appState = null;
+        let dbCloud = null;
+        let isCloudConnected = false;
+
+        // =========================================================================
+        // 3. INISIALISASI & PENYIMPANAN (LOCALSTORAGE + OPTIONAL CLOUD)
+        // =========================================================================
+        function initApp() {
+            // Isi datalist 114 Surat
+            const datalist = document.getElementById('surah-datalist');
+            QURAN_SURAHS.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.name;
+                opt.label = `QS. ${s.no}: ${s.name} (Juz ${s.juz})`;
+                datalist.appendChild(opt);
+            });
+
+            // Muat data dari localStorage
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                } catch (e) {
+                    appState = structuredClone(DEFAULT_STATE);
+                }
+            } else {
+                appState = structuredClone(DEFAULT_STATE);
+            }
+
+            // Pastikan deskripsi otomatis terisi untuk data awal
+            appState.santriList.forEach(s => {
+                if (s.autoDesc && (!s.deskripsi || !s.deskripsi[0])) {
+                    s.deskripsi = generateAutoDescription(s);
+                }
+            });
+
+            renderAllUI();
+
+            // Cek apakah ada config Firebase tersimpan
+            const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+            if (savedFb) {
+                document.getElementById('firebase-config-input').value = savedFb;
+                setTimeout(() => connectFirebaseCloud(true), 800);
+            }
+        }
+
+        function saveState(syncToCloud = true) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            if (syncToCloud && isCloudConnected && dbCloud) {
+                const { doc, setDoc } = window._fbModules;
+                const activeSantri = getActiveSantri();
+                if (activeSantri) {
+                    setDoc(doc(dbCloud, "rapor_quran_santri", activeSantri.id), activeSantri)
+                        .catch(err => console.error("Cloud sync error:", err));
+                }
+                setDoc(doc(dbCloud, "rapor_quran_meta", "school_config"), {
+                    school: appState.school,
+                    teachers: appState.teachers
+                }).catch(err => console.error("Meta sync error:", err));
+            }
+        }
+
+        // =========================================================================
+        // 4. MESIN KALKULASI NILAI TAHSIN & TAHFIZH (PRESISI)
+        // =========================================================================
+        function calculateSantriScores(santri) {
+            // 1. Tahsin
+            let totalTahsin = 0;
+            const tahsinRows = (santri.tahsin || []).map(item => {
+                const s = Number(item.sumatif) || 0;
+                const p = Number(item.praktik) || 0;
+                const akhir = Math.round((s + p) / 2);
+                totalTahsin += akhir;
+                return { ...item, akhir };
+            });
+            const nilaiTahsin = tahsinRows.length > 0 ? Math.round(totalTahsin / tahsinRows.length) : 0;
+
+            // 2. Tahfizh (Kuantitas & Kualitas)
+            let jumlahLembar = 0;
+            let totalKualitas = 0;
+            const tahfizhRows = (santri.tahfizh || []).map(item => {
+                const lbr = parseFloat(item.lembar) || 0;
+                jumlahLembar += lbr;
+                const t = Number(item.tajwid) || 0;
+                const m = Number(item.makhraj) || 0;
+                const k = Number(item.kelancaran) || 0;
+                const nilai = Math.round((t + m + k) / 3);
+                totalKualitas += nilai;
+                return { ...item, nilai };
+            });
+
+            jumlahLembar = Math.round(jumlahLembar * 100) / 100;
+            const targetLembar = parseFloat(santri.targetLembar) || 5;
+            const persentaseCapaian = targetLembar > 0 ? Math.round((jumlahLembar / targetLembar) * 100) : 0;
+
+            // Rumus Nilai Kuantitas Hafalan
+            const formula = appState?.school?.kuantitasFormula || 'fitrah';
+            let nilaiKuantitas = 0;
+            if (jumlahLembar === 0 && tahfizhRows.length === 0) {
+                nilaiKuantitas = 0;
+            } else if (formula === 'fitrah') {
+                // Di gambar: 45% -> 80, 100% -> 100 (interpolasi linear dari baseline ~63.6 + 0.3636*persen, cap 100)
+                if (persentaseCapaian >= 100) nilaiKuantitas = 100;
+                else nilaiKuantitas = Math.min(100, Math.round(64 + (persentaseCapaian * 0.36)));
+            } else if (formula === 'kkm75') {
+                nilaiKuantitas = Math.min(100, Math.round(75 + (persentaseCapaian * 0.25)));
+            } else {
+                nilaiKuantitas = Math.min(100, persentaseCapaian);
+            }
+
+            const nilaiKualitas = tahfizhRows.length > 0 ? Math.round(totalKualitas / tahfizhRows.length) : 0;
+            const nilaiTahfizh = (nilaiKuantitas > 0 || nilaiKualitas > 0) ? Math.round((nilaiKuantitas + nilaiKualitas) / 2) : 0;
+            const nilaiAkhir = (nilaiTahsin > 0 || nilaiTahfizh > 0) ? Math.round((nilaiTahsin + nilaiTahfizh) / 2) : 0;
+
+            return {
+                tahsinRows,
+                nilaiTahsin,
+                tahfizhRows,
+                jumlahLembar,
+                targetLembar,
+                persentaseCapaian,
+                nilaiKuantitas,
+                nilaiKualitas,
+                nilaiTahfizh,
+                nilaiAkhir
+            };
+        }
+
+        // =========================================================================
+        // 5. GENERATOR DESKRIPSI OTOMATIS (3 PARAGRAF CERDAS)
+        // =========================================================================
+        function generateAutoDescription(santri) {
+            const calc = calculateSantriScores(santri);
+
+            // Paragraf 1: Kesimpulan Tahsin
+            let p1 = "";
+            if (calc.tahsinRows.length === 0) {
+                p1 = "Ananda mengikuti pembelajaran tahsin Al-Qur'an dengan baik.";
+            } else {
+                const tuntas = calc.tahsinRows.filter(r => r.akhir >= 78).map(r => r.materi.toLowerCase());
+                const perluBimbingan = calc.tahsinRows.filter(r => r.akhir < 78).map(r => r.materi.toLowerCase());
+
+                if (tuntas.length > 0 && perluBimbingan.length === 0) {
+                    const last = tuntas.pop();
+                    const listStr = tuntas.length > 0 ? `${tuntas.join(", ")}, serta ${last}` : last;
+                    p1 = `Ananda sudah dapat memahami dan menerapkan bacaan ${listStr} dengan baik.`;
+                } else if (tuntas.length > 0 && perluBimbingan.length > 0) {
+                    p1 = `Ananda sudah dapat memahami dan menerapkan bacaan ${tuntas.join(", ")}, namun masih perlu bimbingan lebih lanjut pada materi ${perluBimbingan.join(", ")}.`;
+                } else {
+                    p1 = `Ananda masih memerlukan pendampingan dan latihan rutin dalam memahami serta menerapkan kaidah bacaan ${perluBimbingan.join(", ")}.`;
+                }
+            }
+
+            // Paragraf 2: Kesimpulan Kuantitas & Kualitas Hafalan Semester
+            const semStr = (santri.semester || "Genap").toLowerCase();
+            const lbrStr = String(calc.jumlahLembar).replace('.', ',');
+            const tgtStr = String(calc.targetLembar).replace('.', ',');
+
+            let predikatKualitas = "cukup baik";
+            if (calc.nilaiKualitas >= 90) predikatKualitas = "sangat baik (mumtaz)";
+            else if (calc.nilaiKualitas >= 80) predikatKualitas = "baik";
+            else if (calc.nilaiKualitas >= 75) predikatKualitas = "cukup baik";
+            else predikatKualitas = "perlu ditingkatkan kembali";
+
+            let ketKuantitas = "";
+            if (calc.persentaseCapaian >= 100) {
+                ketKuantitas = "dan telah melampaui/memenuhi target semester yang ditetapkan";
+            } else if (calc.persentaseCapaian >= 70) {
+                ketKuantitas = `(${calc.persentaseCapaian}% dari target)`;
+            } else {
+                ketKuantitas = `(${calc.persentaseCapaian}% dari target, perlu meningkatkan kedisiplinan muroja'ah dan setoran)`;
+            }
+
+            const p2 = `Selama 3 bulan di semester ${semStr}, ananda telah menyetorkan hafalan sebanyak ${lbrStr} lembar dari target hafalan ${tgtStr} lembar ${ketKuantitas} dengan kualitas bacaan tajwid, makhraj, dan kelancaran yang ${predikatKualitas}.`;
+
+            // Paragraf 3: Kesimpulan Kumulatif Sekolah
+            const schoolName = appState.school.name.replace("SMP ISLAM TERPADU", "SMP IT");
+            const kumTeks = santri.kumulatifTeks || `${lbrStr} Lembar`;
+            const kumJuz = santri.kumulatifJuz ? ` (${santri.kumulatifJuz})` : "";
+            const tgtSekolah = santri.targetSekolah || "3 juz";
+            const p3 = `Selama di ${schoolName} Ananda telah menyetorkan hafalan sebanyak ${kumTeks}${kumJuz}. Adapun target hafalan di ${schoolName} adalah menyetorkan hafalan sebanyak ${tgtSekolah}.`;
+
+            return [p1, p2, p3];
+        }
+
+        // =========================================================================
+        // 6. RENDER UI & INTERAKSI FORM INPUT
+        // =========================================================================
+        function getActiveSantri() {
+            return appState.santriList.find(s => s.id === appState.activeSantriId) || appState.santriList[0];
+        }
+
+        function renderAllUI() {
+            document.getElementById('header-school-name').textContent = appState.school.name;
+            renderTeacherSelect();
+            renderSantriSelectors();
+            renderInputForm();
+            renderSantriTable();
+            renderSettingsForm();
+            renderRaporPreview();
+        }
+
+        function renderTeacherSelect() {
+            const sel = document.getElementById('active-teacher-select');
+            sel.innerHTML = appState.teachers.map(t =>
+                `<option value="${t.id}" ${t.id === appState.activeTeacherId ? 'selected' : ''}>${t.name}</option>`
+            ).join('');
+        }
+
+        function changeActiveTeacher(teacherId) {
+            appState.activeTeacherId = teacherId;
+            const s = getActiveSantri();
+            if (s) {
+                s.teacherId = teacherId;
+            }
+            saveState();
+            renderRaporPreview();
+            showToast("Profil guru aktif diperbarui");
+        }
+
+        function renderSantriSelectors() {
+            const kelasFilter = document.getElementById('filter-kelas-input');
+            const currentKelas = kelasFilter.value || "ALL";
+            const uniqueKelas = [...new Set(appState.santriList.map(s => s.kelas))];
+
+            kelasFilter.innerHTML = `<option value="ALL">Semua Kelas (${appState.santriList.length})</option>` +
+                uniqueKelas.map(k => `<option value="${k}" ${k === currentKelas ? 'selected' : ''}>${k}</option>`).join('');
+
+            const filtered = currentKelas === "ALL"
+                ? appState.santriList
+                : appState.santriList.filter(s => s.kelas === currentKelas);
+
+            const optionsHtml = filtered.map((s, idx) =>
+                `<option value="${s.id}" ${s.id === appState.activeSantriId ? 'selected' : ''}>${idx + 1}. ${s.nama} (${s.kelas})</option>`
+            ).join('');
+
+            document.getElementById('select-santri-input').innerHTML = optionsHtml;
+            document.getElementById('preview-santri-select').innerHTML = appState.santriList.map((s, idx) =>
+                `<option value="${s.id}" ${s.id === appState.activeSantriId ? 'selected' : ''}>${idx + 1}. ${s.nama} - ${s.kelas}</option>`
+            ).join('');
+        }
+
+        function filterSantriDropdown() {
+            renderSantriSelectors();
+            const sel = document.getElementById('select-santri-input');
+            if (sel.value && sel.value !== appState.activeSantriId) {
+                selectSantri(sel.value);
+            }
+        }
+
+        function selectSantri(id) {
+            appState.activeSantriId = id;
+            saveState(false);
+            renderSantriSelectors();
+            renderInputForm();
+            renderRaporPreview();
+        }
+
+        function prevNextSantri(step) {
+            const idx = appState.santriList.findIndex(s => s.id === appState.activeSantriId);
+            if (idx === -1) return;
+            const nextIdx = (idx + step + appState.santriList.length) % appState.santriList.length;
+            selectSantri(appState.santriList[nextIdx].id);
+        }
+
+        function renderInputForm() {
+            const s = getActiveSantri();
+            if (!s) return;
+
+            // Header Info
+            const initials = s.nama.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+            document.getElementById('avatar-initials').textContent = initials;
+            document.getElementById('info-nama').textContent = s.nama;
+            document.getElementById('info-meta').textContent = `NIS: ${s.nis} | NISN: ${s.nisn} | Kelas: ${s.kelas} | Semester ${s.semester} ${s.tahunPelajaran}`;
+
+            // Render Tabel Tahsin
+            const tahsinTbody = document.getElementById('tahsin-tbody');
+            tahsinTbody.innerHTML = s.tahsin.map((row, idx) => {
+                const akhir = Math.round(((Number(row.sumatif) || 0) + (Number(row.praktik) || 0)) / 2);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-1.5">
+                            <input type="text" value="${row.materi}" oninput="updateTahsinRow(${idx}, 'materi', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1 text-xs sm:text-sm focus:border-emerald-500 focus:outline-none">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="number" min="0" max="100" value="${row.sumatif}" oninput="updateTahsinRow(${idx}, 'sumatif', this.value)" class="w-full rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs sm:text-sm font-semibold focus:border-emerald-500 focus:outline-none">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="number" min="0" max="100" value="${row.praktik}" oninput="updateTahsinRow(${idx}, 'praktik', this.value)" class="w-full rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs sm:text-sm font-semibold focus:border-emerald-500 focus:outline-none">
+                        </td>
+                        <td class="p-1.5 text-center font-bold text-emerald-800" id="tahsin-row-akhir-${idx}">${akhir}</td>
+                        <td class="p-1.5 text-center">
+                            <button onclick="removeTahsinRow(${idx})" class="text-slate-400 hover:text-rose-600 p-1" title="Hapus Materi">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Render Tabel Tahfizh
+            const tahfizhTbody = document.getElementById('tahfizh-tbody');
+            tahfizhTbody.innerHTML = s.tahfizh.map((row, idx) => {
+                const nilai = Math.round(((Number(row.tajwid) || 0) + (Number(row.makhraj) || 0) + (Number(row.kelancaran) || 0)) / 3);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-1.5">
+                            <input list="surah-datalist" type="text" value="${row.namaSurat}" onchange="onSurahSelect(${idx}, this.value)" oninput="updateTahfizhRow(${idx}, 'namaSurat', this.value)" placeholder="Ketik nama surat..." class="w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold focus:border-blue-500 focus:outline-none">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="number" value="${row.noSurat}" oninput="updateTahfizhRow(${idx}, 'noSurat', this.value)" class="w-full rounded-lg border border-slate-200 px-1 py-1 text-center text-xs">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="text" value="${row.ayat}" oninput="updateTahfizhRow(${idx}, 'ayat', this.value)" placeholder="1-28" class="w-full rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="number" value="${row.juz}" oninput="updateTahfizhRow(${idx}, 'juz', this.value)" class="w-full rounded-lg border border-slate-200 px-1 py-1 text-center text-xs">
+                        </td>
+                        <td class="p-1.5 bg-sky-50/50">
+                            <input type="number" step="0.25" value="${row.lembar}" oninput="updateTahfizhRow(${idx}, 'lembar', this.value)" class="w-full rounded-lg border border-sky-200 px-1 py-1 text-center text-xs font-bold text-sky-900">
+                        </td>
+                        <td class="p-1.5 bg-emerald-50/50">
+                            <input type="number" min="0" max="100" value="${row.tajwid}" oninput="updateTahfizhRow(${idx}, 'tajwid', this.value)" class="w-full rounded-lg border border-emerald-200 px-1 py-1 text-center text-xs font-semibold">
+                        </td>
+                        <td class="p-1.5 bg-emerald-50/50">
+                            <input type="number" min="0" max="100" value="${row.makhraj}" oninput="updateTahfizhRow(${idx}, 'makhraj', this.value)" class="w-full rounded-lg border border-emerald-200 px-1 py-1 text-center text-xs font-semibold">
+                        </td>
+                        <td class="p-1.5 bg-emerald-50/50">
+                            <input type="number" min="0" max="100" value="${row.kelancaran}" oninput="updateTahfizhRow(${idx}, 'kelancaran', this.value)" class="w-full rounded-lg border border-emerald-200 px-1 py-1 text-center text-xs font-semibold">
+                        </td>
+                        <td class="p-1.5 text-center font-bold text-blue-900" id="tahfizh-row-nilai-${idx}">${nilai}</td>
+                        <td class="p-1.5 text-center">
+                            <button onclick="removeTahfizhRow(${idx})" class="text-slate-400 hover:text-rose-600 p-1" title="Hapus Baris">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Extra fields
+            document.getElementById('input-tasmi-label').value = s.tasmiLabel || "TASMI' Juz 30";
+            document.getElementById('input-tasmi-nilai').value = s.tasmiNilai || "";
+            document.getElementById('input-sertif-label').value = s.sertifLabel || "SERTIF";
+            document.getElementById('input-sertif-nilai').value = s.sertifNilai || "-";
+            document.getElementById('input-kumulatif-teks').value = s.kumulatifTeks || "";
+            document.getElementById('input-kumulatif-juz').value = s.kumulatifJuz || "";
+            document.getElementById('input-target-sekolah').value = s.targetSekolah || "3 juz";
+            document.getElementById('input-target-lembar').value = s.targetLembar || 5;
+            document.getElementById('auto-desc-toggle').checked = s.autoDesc !== false;
+
+            refreshCalculatedDisplays();
+        }
+
+        function refreshCalculatedDisplays() {
+            const s = getActiveSantri();
+            if (!s) return;
+            const calc = calculateSantriScores(s);
+
+            // Update cell per baris
+            calc.tahsinRows.forEach((r, idx) => {
+                const cell = document.getElementById(`tahsin-row-akhir-${idx}`);
+                if (cell) cell.textContent = r.akhir;
+            });
+            calc.tahfizhRows.forEach((r, idx) => {
+                const cell = document.getElementById(`tahfizh-row-nilai-${idx}`);
+                if (cell) cell.textContent = r.nilai;
+            });
+
+            // Update summary boxes
+            document.getElementById('tahsin-total-cell').textContent = calc.nilaiTahsin;
+            document.getElementById('sum-capaian-lembar').textContent = calc.jumlahLembar;
+            document.getElementById('sum-persentase').textContent = `${calc.persentaseCapaian}%`;
+            document.getElementById('sum-target-info').textContent = `dari target ${calc.targetLembar} lbr`;
+            document.getElementById('sum-nilai-kuantitas').textContent = calc.nilaiKuantitas;
+            document.getElementById('sum-nilai-kualitas').textContent = calc.nilaiKualitas;
+            document.getElementById('sum-nilai-tahfizh').textContent = calc.nilaiTahfizh;
+            document.getElementById('sum-nilai-akhir-all').textContent = calc.nilaiAkhir;
+
+            // Top live summary bar
+            document.getElementById('live-nilai-tahsin').textContent = calc.nilaiTahsin;
+            document.getElementById('live-nilai-kuantitas').textContent = calc.nilaiKuantitas;
+            document.getElementById('live-nilai-kualitas').textContent = calc.nilaiKualitas;
+            document.getElementById('live-nilai-akhir').textContent = calc.nilaiAkhir;
+
+            // Update deskripsi otomatis jika aktif
+            if (s.autoDesc !== false) {
+                s.deskripsi = generateAutoDescription(s);
+            }
+            document.getElementById('desc-p1').value = s.deskripsi[0] || "";
+            document.getElementById('desc-p2').value = s.deskripsi[1] || "";
+            document.getElementById('desc-p3').value = s.deskripsi[2] || "";
+        }
+
+        // Event Handlers Input Form
+        function updateTahsinRow(idx, field, val) {
+            const s = getActiveSantri();
+            s.tahsin[idx][field] = field === 'materi' ? val : (parseFloat(val) || 0);
+            s.teacherId = appState.activeTeacherId;
+            s.updatedAt = Date.now();
+            refreshCalculatedDisplays();
+            saveState();
+        }
+
+        function addTahsinRow() {
+            const s = getActiveSantri();
+            s.tahsin.push({ materi: "Materi Baru", sumatif: 80, praktik: 80 });
+            renderInputForm();
+            saveState();
+        }
+
+        function removeTahsinRow(idx) {
+            const s = getActiveSantri();
+            s.tahsin.splice(idx, 1);
+            renderInputForm();
+            saveState();
+        }
+
+        function onSurahSelect(idx, surahName) {
+            const found = QURAN_SURAHS.find(q => q.name.toLowerCase() === surahName.trim().toLowerCase());
+            if (found) {
+                const s = getActiveSantri();
+                s.tahfizh[idx].namaSurat = found.name;
+                s.tahfizh[idx].noSurat = found.no;
+                s.tahfizh[idx].juz = found.juz;
+                renderInputForm();
+                saveState();
+            }
+        }
+
+        function updateTahfizhRow(idx, field, val) {
+            const s = getActiveSantri();
+            if (field === 'namaSurat' || field === 'ayat') {
+                s.tahfizh[idx][field] = val;
+            } else {
+                s.tahfizh[idx][field] = parseFloat(val) || 0;
+            }
+            s.teacherId = appState.activeTeacherId;
+            s.updatedAt = Date.now();
+            refreshCalculatedDisplays();
+            saveState();
+        }
+
+        function addTahfizhRow() {
+            const s = getActiveSantri();
+            s.tahfizh.push({ noSurat: 78, namaSurat: "An-Naba'", ayat: "1-40", juz: 30, lembar: 0.5, tajwid: 80, makhraj: 80, kelancaran: 80 });
+            renderInputForm();
+            saveState();
+        }
+
+        function removeTahfizhRow(idx) {
+            const s = getActiveSantri();
+            s.tahfizh.splice(idx, 1);
+            renderInputForm();
+            saveState();
+        }
+
+        function updateExtraField(field, val) {
+            const s = getActiveSantri();
+            s[field] = val;
+            s.teacherId = appState.activeTeacherId;
+            s.updatedAt = Date.now();
+            refreshCalculatedDisplays();
+            saveState();
+        }
+
+        function toggleAutoDesc(checked) {
+            const s = getActiveSantri();
+            s.autoDesc = checked;
+            if (checked) {
+                s.deskripsi = generateAutoDescription(s);
+            }
+            refreshCalculatedDisplays();
+            saveState();
+        }
+
+        function regenerateDescription(force = false) {
+            const s = getActiveSantri();
+            if (force) {
+                s.autoDesc = true;
+                document.getElementById('auto-desc-toggle').checked = true;
+            }
+            s.deskripsi = generateAutoDescription(s);
+            refreshCalculatedDisplays();
+            saveState();
+            showToast("Narasi deskripsi berhasil diperbarui otomatis!");
+        }
+
+        function manualEditDesc(pIdx, val) {
+            const s = getActiveSantri();
+            s.autoDesc = false;
+            document.getElementById('auto-desc-toggle').checked = false;
+            s.deskripsi[pIdx] = val;
+            saveState();
+        }
+
+        // =========================================================================
+        // 7. RENDER PRATINJAU RAPOR FORMAL (IDENTIK DENGAN GAMBAR CONTOH)
+        // =========================================================================
+        function buildRaporHTML(santri) {
+            const calc = calculateSantriScores(santri);
+            const sch = appState.school;
+            const teacher = appState.teachers.find(t => t.id === santri.teacherId) || appState.teachers[0] || { name: "Guru Learning Quran", role: "Guru Learning Quran" };
+
+            // Default SVG Emblem jika user belum upload logo custom
+            const defaultLogoLeft = `
+                <svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto">
+                    <circle cx="40" cy="40" r="36" fill="#0f766e" stroke="#f59e0b" stroke-width="3"/>
+                    <circle cx="40" cy="40" r="29" fill="#ffffff"/>
+                    <path d="M24 44 L40 34 L56 44 L56 54 L40 45 L24 54 Z" fill="#1e3a8a"/>
+                    <circle cx="40" cy="26" r="6" fill="#f59e0b"/>
+                    <text x="40" y="67" font-size="7" font-weight="bold" text-anchor="middle" fill="#1e3a8a">SMP IT</text>
+                </svg>
+            `;
+            const defaultLogoRight = `
+                <svg viewBox="0 0 90 80" class="w-18 h-16 mx-auto">
+                    <path d="M25 52 C20 35, 35 18, 60 15 C50 30, 48 45, 55 55 Z" fill="#16a34a"/>
+                    <path d="M35 55 C45 40, 62 32, 75 30 C65 45, 55 54, 42 58 Z" fill="#f59e0b"/>
+                    <text x="45" y="70" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#1e3a8a">JSIT INDONESIA</text>
+                </svg>
+            `;
+
+            const logoLeftHtml = sch.logoLeft
+                ? `<img src="${sch.logoLeft}" class="w-16 h-16 object-contain mx-auto">`
+                : defaultLogoLeft;
+            const logoRightHtml = sch.logoRight
+                ? `<img src="${sch.logoRight}" class="w-16 h-16 object-contain mx-auto">`
+                : defaultLogoRight;
+
+            // Baris Tahsin
+            const tahsinRowsHtml = calc.tahsinRows.map((r, i) => `
+                <tr>
+                    <td style="text-align:center; width:32px;">${i + 1}</td>
+                    <td style="text-align:left; padding-left:8px;">${r.materi}</td>
+                    <td style="text-align:center; width:75px;">${r.sumatif}</td>
+                    <td style="text-align:center; width:75px;">${r.praktik}</td>
+                    <td style="text-align:center; width:75px;">${r.akhir}</td>
+                </tr>
+            `).join('');
+
+            // Baris Tahfizh
+            const tahfizhRowsHtml = calc.tahfizhRows.map((r, i) => `
+                <tr>
+                    <td style="text-align:center; width:28px;">${i + 1}</td>
+                    <td style="text-align:center; width:50px;">${r.noSurat}</td>
+                    <td style="text-align:left; padding-left:6px;">${r.namaSurat}</td>
+                    <td style="text-align:center; width:52px;">${r.ayat}</td>
+                    <td style="text-align:center; width:36px;">${r.juz}</td>
+                    <td style="text-align:center; width:56px;">${r.lembar}</td>
+                    <td style="text-align:center; width:52px;">${r.tajwid}</td>
+                    <td style="text-align:center; width:58px;">${r.makhraj}</td>
+                    <td style="text-align:center; width:66px;">${r.kelancaran}</td>
+                    <td style="text-align:center; width:52px;">${r.nilai}</td>
+                </tr>
+            `).join('');
+
+            const descArray = (santri.autoDesc !== false) ? generateAutoDescription(santri) : santri.deskripsi;
+
+            return `
+                <div class="rapor-sheet">
+                    <!-- KOP SURAT -->
+                    <div class="rapor-kop flex items-center justify-between gap-2">
+                        <div class="w-20 shrink-0">${logoLeftHtml}</div>
+                        <div class="text-center flex-1">
+                            <div class="rapor-kop-title text-[21px] uppercase">${sch.name}</div>
+                            <div class="rapor-kop-sub mt-0.5">${sch.address}</div>
+                        </div>
+                        <div class="w-24 shrink-0">${logoRightHtml}</div>
+                    </div>
+
+                    <!-- JUDUL LAPORAN -->
+                    <div class="text-center font-bold text-[13.5px] uppercase tracking-wide my-2">
+                        ${sch.reportTitle}
+                    </div>
+
+                    <!-- BIODATA PESERTA DIDIK (2 KOLOM) -->
+                    <table style="width:100%; font-size:12px; font-weight:bold; margin-bottom:8px;">
+                        <tr>
+                            <td style="width:27%; padding:1.5px 0;">Nama Peserta Didik</td>
+                            <td style="width:2%;">:</td>
+                            <td style="width:33%;">${santri.nama}</td>
+                            <td style="width:16%;">Kelas</td>
+                            <td style="width:2%;">:</td>
+                            <td style="width:20%;">${santri.kelas}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:1.5px 0;">Nomor Induk Siswa</td>
+                            <td>:</td>
+                            <td>${santri.nis}</td>
+                            <td>Semester</td>
+                            <td>:</td>
+                            <td>${santri.semester}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:1.5px 0;">Nomor Induk Siswa Nasional</td>
+                            <td>:</td>
+                            <td>${santri.nisn}</td>
+                            <td>Tahun Pelajaran</td>
+                            <td>:</td>
+                            <td>${santri.tahunPelajaran}</td>
+                        </tr>
+                    </table>
+
+                    <!-- TABEL TAHSIN -->
+                    <table class="rapor-table" style="margin-bottom:10px;">
+                        <thead>
+                            <tr>
+                                <th colspan="5" style="font-size:12.5px; padding:4px;">TAHSIN</th>
+                            </tr>
+                            <tr>
+                                <th style="width:32px;">No</th>
+                                <th>Materi</th>
+                                <th style="width:75px;">Sumatif</th>
+                                <th style="width:75px;">Praktik</th>
+                                <th style="width:75px;">Nilai Akhir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tahsinRowsHtml}
+                            <tr class="bg-rapor-yellow" style="font-weight:bold;">
+                                <td colspan="4" style="text-align:center; padding:4px;">NILAI TAHSIN</td>
+                                <td style="text-align:center; font-size:13px;">${calc.nilaiTahsin}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- TABEL TAHFIZH -->
+                    <table class="rapor-table" style="margin-bottom:10px;">
+                        <thead>
+                            <tr>
+                                <th colspan="10" style="font-size:12.5px; padding:4px;">TAHFIZH</th>
+                            </tr>
+                            <tr>
+                                <th colspan="6">Kuantitas Hafalan</th>
+                                <th colspan="4">Kualitas Hafalan</th>
+                            </tr>
+                            <tr>
+                                <th style="width:28px;">No</th>
+                                <th style="width:50px; line-height:1.1;">Nomor<br>Surat</th>
+                                <th>Nama Surat</th>
+                                <th style="width:52px;">Ayat</th>
+                                <th style="width:36px;">Juz</th>
+                                <th style="width:56px; line-height:1.1;">Jumlah<br>Lembar</th>
+                                <th style="width:52px;">Tajwid</th>
+                                <th style="width:58px;">Makhraj</th>
+                                <th style="width:66px;">Kelancaran</th>
+                                <th style="width:52px;">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tahfizhRowsHtml}
+                            <tr style="font-weight:bold;">
+                                <td colspan="5" style="text-align:center;">Jumlah Capaian (Lembar)</td>
+                                <td style="text-align:center;">${calc.jumlahLembar}</td>
+                                <td colspan="3" rowspan="4" style="text-align:center; font-size:12.5px;">Nilai Kualitas Hafalan</td>
+                                <td rowspan="4" style="text-align:center; font-size:13px;">${calc.nilaiKualitas}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td colspan="5" style="text-align:center;">Target Capaian (Lembar)</td>
+                                <td style="text-align:center;">${calc.targetLembar}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td colspan="5" style="text-align:center;">Persentase Capaian</td>
+                                <td style="text-align:center;">${calc.persentaseCapaian}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td colspan="5" style="text-align:center;">Nilai Kuantitas Hafalan</td>
+                                <td style="text-align:center;">${calc.nilaiKuantitas}</td>
+                            </tr>
+                            <tr class="bg-rapor-yellow" style="font-weight:bold;">
+                                <td colspan="9" style="text-align:center; padding:4px;">NILAI TAHFIZH</td>
+                                <td style="text-align:center; font-size:13px;">${calc.nilaiTahfizh}</td>
+                            </tr>
+                            <tr class="bg-rapor-gold" style="font-weight:bold;">
+                                <td colspan="9" style="text-align:center; padding:5px; font-size:12.5px;">NILAI AKHIR TAHSIN TAHFIZH</td>
+                                <td style="text-align:center; font-size:13.5px;">${calc.nilaiAkhir}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- KOTAK TASMI' & SERTIF -->
+                    <div style="display:flex; justify-content:space-between; gap:24px; margin-bottom:10px;">
+                        <table class="rapor-table" style="width:45%;">
+                            <tr>
+                                <th style="padding:3px;">${santri.tasmiLabel || "TASMI' Juz 30"}</th>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center; padding:6px; font-size:13px;">${santri.tasmiNilai || "-"}</td>
+                            </tr>
+                        </table>
+                        <table class="rapor-table" style="width:45%;">
+                            <tr>
+                                <th style="padding:3px;">${santri.sertifLabel || "SERTIF"}</th>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center; padding:6px; font-size:13px;">${santri.sertifNilai || "-"}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- KOTAK DESKRIPSI -->
+                    <table class="rapor-table" style="margin-bottom:14px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:4px; font-size:12.5px;">DESKRIPSI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px 10px; line-height:1.45; text-align:left;">
+                                    <p style="margin-bottom:8px;">${descArray[0] || ""}</p>
+                                    <p style="margin-bottom:8px;">${descArray[1] || ""}</p>
+                                    <p style="margin-bottom:0;">${descArray[2] || ""}</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- BLOK TANDA TANGAN -->
+                    <table style="width:100%; font-size:12px; margin-top:8px;">
+                        <tr>
+                            <td style="width:55%;"></td>
+                            <td style="width:45%;">${sch.reportDate}</td>
+                        </tr>
+                        <tr>
+                            <td>Kepala ${sch.name.replace("SMP ISLAM TERPADU", "SMP IT")}</td>
+                            <td>${teacher.role || "Guru Learning Quran"}</td>
+                        </tr>
+                        <tr>
+                            <td style="height:56px;"></td>
+                            <td style="height:56px;"></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold;">${sch.kepsekName}</td>
+                            <td style="font-weight:bold;">${teacher.name}</td>
+                        </tr>
+                        <tr>
+                            <td>NIK. ${sch.kepsekNik}</td>
+                            <td></td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderRaporPreview() {
+            const s = getActiveSantri();
+            if (!s) return;
+            document.getElementById('print-area').innerHTML = buildRaporHTML(s);
+        }
+
+        // =========================================================================
+        // 8. EKSPOR PDF & EXCEL (.XLSX)
+        // =========================================================================
+        function printSingleRapor() {
+            renderRaporPreview();
+            window.print();
+        }
+
+        function printBatchAllRapor() {
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = appState.santriList.map(s => buildRaporHTML(s)).join('');
+            setTimeout(() => {
+                window.print();
+                // Kembalikan tampilan ke 1 santri aktif setelah dialog print ditutup
+                setTimeout(() => renderRaporPreview(), 500);
+            }, 250);
+        }
+
+        function exportSinglePDF() {
+            const s = getActiveSantri();
+            if (!s) return;
+            renderRaporPreview();
+            const element = document.querySelector('#print-area .rapor-sheet');
+            showToast("Sedang menyiapkan file PDF...");
+
+            const opt = {
+                margin: [4, 4, 4, 4],
+                filename: `Rapor_Quran_${s.nama.replace(/\s+/g, '_')}_${s.kelas.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast("File PDF berhasil diunduh!");
+            });
+        }
+
+        function exportSingleExcel() {
+            const s = getActiveSantri();
+            if (!s) return;
+            const calc = calculateSantriScores(s);
+            const sch = appState.school;
+            const teacher = appState.teachers.find(t => t.id === s.teacherId) || appState.teachers[0] || { name: "-" };
+            const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : s.deskripsi;
+
+            const rows = [
+                [sch.name],
+                [sch.address],
+                [],
+                [sch.reportTitle],
+                [],
+                ["Nama Peserta Didik", `: ${s.nama}`, "", "Kelas", `: ${s.kelas}`],
+                ["Nomor Induk Siswa", `: ${s.nis}`, "", "Semester", `: ${s.semester}`],
+                ["NISN", `: ${s.nisn}`, "", "Tahun Pelajaran", `: ${s.tahunPelajaran}`],
+                [],
+                ["TAHSIN"],
+                ["No", "Materi", "Sumatif", "Praktik", "Nilai Akhir"],
+                ...calc.tahsinRows.map((r, i) => [i + 1, r.materi, r.sumatif, r.praktik, r.akhir]),
+                ["", "NILAI TAHSIN", "", "", calc.nilaiTahsin],
+                [],
+                ["TAHFIZH"],
+                ["No", "Nomor Surat", "Nama Surat", "Ayat", "Juz", "Jumlah Lembar", "Tajwid", "Makhraj", "Kelancaran", "Nilai"],
+                ...calc.tahfizhRows.map((r, i) => [i + 1, r.noSurat, r.namaSurat, r.ayat, r.juz, r.lembar, r.tajwid, r.makhraj, r.kelancaran, r.nilai]),
+                ["", "Jumlah Capaian (Lembar)", "", "", "", calc.jumlahLembar, "Nilai Kualitas Hafalan", "", "", calc.nilaiKualitas],
+                ["", "Target Capaian (Lembar)", "", "", "", calc.targetLembar],
+                ["", "Persentase Capaian (%)", "", "", "", calc.persentaseCapaian],
+                ["", "Nilai Kuantitas Hafalan", "", "", "", calc.nilaiKuantitas],
+                ["", "NILAI TAHFIZH", "", "", "", "", "", "", "", calc.nilaiTahfizh],
+                ["", "NILAI AKHIR TAHSIN TAHFIZH", "", "", "", "", "", "", "", calc.nilaiAkhir],
+                [],
+                [s.tasmiLabel || "TASMI'", s.tasmiNilai, "", s.sertifLabel || "SERTIF", s.sertifNilai],
+                [],
+                ["DESKRIPSI"],
+                [desc[0]],
+                [desc[1]],
+                [desc[2]],
+                [],
+                ["Kepala Sekolah", "", "", "Guru Learning Qur'an"],
+                [sch.kepsekName, "", "", teacher.name],
+                [`NIK. ${sch.kepsekNik}`]
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 18 }, { wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 10 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Rapor Learning Quran");
+            XLSX.writeFile(wb, `Rapor_Quran_${s.nama.replace(/\s+/g, '_')}.xlsx`);
+            showToast("Rapor Excel (.xlsx) berhasil diunduh!");
+        }
+
+        function exportRekapAllExcel() {
+            const header = [
+                "No", "Nama Peserta Didik", "NIS", "NISN", "Kelas", "Semester", "Tahun Pelajaran",
+                "Nilai Tahsin", "Capaian (Lembar)", "Target (Lembar)", "Persentase (%)",
+                "Nilai Kuantitas", "Nilai Kualitas", "Nilai Tahfizh", "Nilai Akhir",
+                "Tasmi'", "Sertif", "Akumulasi Hafalan", "Guru Pengampu", "Deskripsi Lengkap"
+            ];
+
+            const dataRows = appState.santriList.map((s, idx) => {
+                const c = calculateSantriScores(s);
+                const t = appState.teachers.find(x => x.id === s.teacherId)?.name || "-";
+                const d = (s.autoDesc !== false ? generateAutoDescription(s) : s.deskripsi).join(" ");
+                return [
+                    idx + 1, s.nama, s.nis, s.nisn, s.kelas, s.semester, s.tahunPelajaran,
+                    c.nilaiTahsin, c.jumlahLembar, c.targetLembar, c.persentaseCapaian,
+                    c.nilaiKuantitas, c.nilaiKualitas, c.nilaiTahfizh, c.nilaiAkhir,
+                    s.tasmiNilai, s.sertifNilai, `${s.kumulatifTeks} (${s.kumulatifJuz})`, t, d
+                ];
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet([header, ...dataRows]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap Nilai Quran");
+            XLSX.writeFile(wb, `Rekap_Learning_Quran_${appState.school.name.replace(/\s+/g, '_')}.xlsx`);
+            showToast("Rekap seluruh santri (.xlsx) berhasil diunduh!");
+        }
+
+        // =========================================================================
+        // 9. MANAJEMEN DATA SANTRI & IMPORT CSV/EXCEL
+        // =========================================================================
+        function renderSantriTable() {
+            const query = (document.getElementById('search-santri-table')?.value || "").toLowerCase();
+            const filtered = appState.santriList.filter(s =>
+                s.nama.toLowerCase().includes(query) ||
+                s.nis.toLowerCase().includes(query) ||
+                s.kelas.toLowerCase().includes(query)
+            );
+
+            document.getElementById('total-santri-count').textContent = appState.santriList.length;
+
+            const tbody = document.getElementById('santri-list-tbody');
+            tbody.innerHTML = filtered.map((s, idx) => {
+                const c = calculateSantriScores(s);
+                const guru = appState.teachers.find(t => t.id === s.teacherId)?.name || "-";
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 text-slate-500">${idx + 1}</td>
+                        <td class="p-3 font-bold text-slate-800">${s.nama}</td>
+                        <td class="p-3 text-xs text-slate-600">${s.nis} / ${s.nisn}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">${s.kelas}</span></td>
+                        <td class="p-3 text-center font-semibold">${c.nilaiTahsin}</td>
+                        <td class="p-3 text-center text-xs">${c.jumlahLembar} / ${c.targetLembar} lbr (${c.persentaseCapaian}%)</td>
+                        <td class="p-3 text-center font-semibold text-sky-700">${c.nilaiKuantitas}</td>
+                        <td class="p-3 text-center font-semibold text-emerald-700">${c.nilaiKualitas}</td>
+                        <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold">${c.nilaiAkhir}</span></td>
+                        <td class="p-3 text-center text-xs text-slate-500">${guru}</td>
+                        <td class="p-3 text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="editSantriFromTable('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Input Nilai</button>
+                                <button onclick="openEditBiodataModal('${s.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs" title="Edit Biodata"><i class="fa-solid fa-user-pen"></i></button>
+                                <button onclick="deleteSantri('${s.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs" title="Hapus Santri"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editSantriFromTable(id) {
+            selectSantri(id);
+            switchTab('input');
+        }
+
+        function openAddSantriModal() {
+            openModal(
+                "Tambah Santri / Peserta Didik Baru",
+                `
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Peserta Didik</label>
+                        <input type="text" id="m-santri-nama" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="Contoh: Aisyah Humaira">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+                            <input type="text" id="m-santri-nis" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="1164">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NISN</label>
+                            <input type="text" id="m-santri-nisn" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="0171827816">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                            <input type="text" id="m-santri-kelas" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" value="VIII Sultan Hasanuddin">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                            <select id="m-santri-sem" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                                <option value="Ganjil">Ganjil</option>
+                                <option value="Genap" selected>Genap</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
+                            <input type="text" id="m-santri-tp" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" value="2024/2025">
+                        </div>
+                    </div>
+                </div>
+                `,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+                 <button onclick="confirmAddSantri()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold">Simpan Santri</button>`
+            );
+        }
+
+        function confirmAddSantri() {
+            const nama = document.getElementById('m-santri-nama').value.trim();
+            if (!nama) return showToast("Nama santri wajib diisi!", "error");
+
+            const newSantri = {
+                id: "s_" + Date.now(),
+                nama,
+                nis: document.getElementById('m-santri-nis').value.trim() || "-",
+                nisn: document.getElementById('m-santri-nisn').value.trim() || "-",
+                kelas: document.getElementById('m-santri-kelas').value.trim() || "VIII",
+                semester: document.getElementById('m-santri-sem').value,
+                tahunPelajaran: document.getElementById('m-santri-tp').value.trim() || "2024/2025",
+                teacherId: appState.activeTeacherId,
+                updatedAt: Date.now(),
+                tahsin: [
+                    { materi: "Ghunnah", sumatif: 80, praktik: 80 },
+                    { materi: "Hukum Nun Sukun dan Tanwin", sumatif: 80, praktik: 80 },
+                    { materi: "Hukum Mim Sukun", sumatif: 80, praktik: 80 },
+                    { materi: "Mad Ashli dan Mad Far'i", sumatif: 80, praktik: 80 }
+                ],
+                tahfizh: [],
+                targetLembar: 5,
+                tasmiLabel: "TASMI' Juz 30",
+                tasmiNilai: "-",
+                sertifLabel: "SERTIF",
+                sertifNilai: "-",
+                kumulatifTeks: "1 Juz",
+                kumulatifJuz: "Juz 30",
+                targetSekolah: "3 juz",
+                autoDesc: true,
+                deskripsi: ["", "", ""]
+            };
+            newSantri.deskripsi = generateAutoDescription(newSantri);
+
+            appState.santriList.push(newSantri);
+            appState.activeSantriId = newSantri.id;
+            saveState();
+            closeModal();
+            renderAllUI();
+            showToast(`Santri ${nama} berhasil ditambahkan!`);
+        }
+
+        function openEditBiodataModal(id) {
+            const s = appState.santriList.find(x => x.id === id);
+            if (!s) return;
+            openModal(
+                "Edit Biodata Santri",
+                `
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Peserta Didik</label>
+                        <input type="text" id="e-santri-nama" value="${s.nama}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+                            <input type="text" id="e-santri-nis" value="${s.nis}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NISN</label>
+                            <input type="text" id="e-santri-nisn" value="${s.nisn}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                            <input type="text" id="e-santri-kelas" value="${s.kelas}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                            <input type="text" id="e-santri-sem" value="${s.semester}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
+                            <input type="text" id="e-santri-tp" value="${s.tahunPelajaran}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+                `,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm">Batal</button>
+                 <button onclick="saveEditBiodata('${id}')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold">Simpan Perubahan</button>`
+            );
+        }
+
+        function saveEditBiodata(id) {
+            const s = appState.santriList.find(x => x.id === id);
+            if (!s) return;
+            s.nama = document.getElementById('e-santri-nama').value.trim() || s.nama;
+            s.nis = document.getElementById('e-santri-nis').value.trim();
+            s.nisn = document.getElementById('e-santri-nisn').value.trim();
+            s.kelas = document.getElementById('e-santri-kelas').value.trim();
+            s.semester = document.getElementById('e-santri-sem').value.trim();
+            s.tahunPelajaran = document.getElementById('e-santri-tp').value.trim();
+            saveState();
+            closeModal();
+            renderAllUI();
+            showToast("Biodata santri diperbarui!");
+        }
+
+        function deleteSantri(id) {
+            if (appState.santriList.length <= 1) {
+                return showToast("Minimal harus ada 1 data santri.", "error");
+            }
+            const s = appState.santriList.find(x => x.id === id);
+            openModal(
+                "Hapus Data Santri?",
+                `Apakah Anda yakin ingin menghapus data rapor milik <b>${s.nama}</b>?`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm">Batal</button>
+                 <button onclick="confirmDeleteSantri('${id}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Ya, Hapus</button>`
+            );
+        }
+
+        function confirmDeleteSantri(id) {
+            appState.santriList = appState.santriList.filter(x => x.id !== id);
+            if (appState.activeSantriId === id) {
+                appState.activeSantriId = appState.santriList[0].id;
+            }
+            saveState();
+            closeModal();
+            renderAllUI();
+            showToast("Data santri dihapus.");
+        }
+
+        function downloadTemplateImport() {
+            const ws = XLSX.utils.aoa_to_sheet([
+                ["Nama", "NIS", "NISN", "Kelas", "Semester", "TahunPelajaran", "TargetLembar", "AkumulasiHafalan", "RincianJuz"],
+                ["Zaid bin Tsabit", "1170", "0171827890", "VIII Sultan Hasanuddin", "Genap", "2024/2025", 5, "1 Juz 2 Lembar", "Juz 30, 29"]
+            ]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "TemplateSantri");
+            XLSX.writeFile(wb, "Template_Import_Santri_Quran.xlsx");
+        }
+
+        function importSantriExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                const json = XLSX.utils.sheet_to_json(sheet);
+
+                let addedCount = 0;
+                json.forEach((row, idx) => {
+                    if (!row.Nama) return;
+                    const newS = {
+                        id: `s_imp_${Date.now()}_${idx}`,
+                        nama: String(row.Nama),
+                        nis: String(row.NIS || "-"),
+                        nisn: String(row.NISN || "-"),
+                        kelas: String(row.Kelas || "VIII"),
+                        semester: String(row.Semester || "Genap"),
+                        tahunPelajaran: String(row.TahunPelajaran || "2024/2025"),
+                        teacherId: appState.activeTeacherId,
+                        updatedAt: Date.now(),
+                        tahsin: [
+                            { materi: "Ghunnah", sumatif: 80, praktik: 80 },
+                            { materi: "Hukum Nun Sukun dan Tanwin", sumatif: 80, praktik: 80 },
+                            { materi: "Hukum Mim Sukun", sumatif: 80, praktik: 80 },
+                            { materi: "Mad Ashli dan Mad Far'i", sumatif: 80, praktik: 80 }
+                        ],
+                        tahfizh: [],
+                        targetLembar: parseFloat(row.TargetLembar) || 5,
+                        tasmiLabel: "TASMI' Juz 30",
+                        tasmiNilai: "-",
+                        sertifLabel: "SERTIF",
+                        sertifNilai: "-",
+                        kumulatifTeks: String(row.AkumulasiHafalan || "1 Juz"),
+                        kumulatifJuz: String(row.RincianJuz || "Juz 30"),
+                        targetSekolah: "3 juz",
+                        autoDesc: true,
+                        deskripsi: ["", "", ""]
+                    };
+                    newS.deskripsi = generateAutoDescription(newS);
+                    appState.santriList.push(newS);
+                    addedCount++;
+                });
+
+                saveState();
+                renderAllUI();
+                showToast(`Berhasil mengimpor ${addedCount} santri baru!`);
+                event.target.value = "";
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // =========================================================================
+        // 10. PENGATURAN SEKOLAH, GURU, KOLABORASI JSON MERGE & CLOUD FIREBASE
+        // =========================================================================
+        function renderSettingsForm() {
+            const sch = appState.school;
+            document.getElementById('set-school-name').value = sch.name;
+            document.getElementById('set-school-address').value = sch.address;
+            document.getElementById('set-report-title').value = sch.reportTitle;
+            document.getElementById('set-kepsek-name').value = sch.kepsekName;
+            document.getElementById('set-kepsek-nik').value = sch.kepsekNik;
+            document.getElementById('set-report-date').value = sch.reportDate;
+            document.getElementById('set-kuantitas-formula').value = sch.kuantitasFormula || "fitrah";
+
+            const tContainer = document.getElementById('teacher-list-container');
+            tContainer.innerHTML = appState.teachers.map(t => `
+                <div class="p-3 flex items-center justify-between bg-slate-50/50">
+                    <div>
+                        <div class="font-bold text-sm text-slate-800">${t.name}</div>
+                        <div class="text-xs text-slate-500">${t.role}</div>
+                    </div>
+                    <button onclick="removeTeacher('${t.id}')" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function saveSchoolSettings() {
+            appState.school.name = document.getElementById('set-school-name').value.trim();
+            appState.school.address = document.getElementById('set-school-address').value.trim();
+            appState.school.reportTitle = document.getElementById('set-report-title').value.trim();
+            appState.school.kepsekName = document.getElementById('set-kepsek-name').value.trim();
+            appState.school.kepsekNik = document.getElementById('set-kepsek-nik').value.trim();
+            appState.school.reportDate = document.getElementById('set-report-date').value.trim();
+            appState.school.kuantitasFormula = document.getElementById('set-kuantitas-formula').value;
+            saveState();
+            renderAllUI();
+            showToast("Pengaturan sekolah & kop rapor berhasil disimpan!");
+        }
+
+        function uploadLogo(side, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                if (side === 'left') appState.school.logoLeft = e.target.result;
+                else appState.school.logoRight = e.target.result;
+                saveState();
+                renderRaporPreview();
+                showToast(`Logo ${side === 'left' ? 'kiri' : 'kanan'} berhasil diperbarui!`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addTeacher() {
+            const name = document.getElementById('new-teacher-name').value.trim();
+            const role = document.getElementById('new-teacher-role').value.trim() || "Guru Learning Quran";
+            if (!name) return showToast("Masukkan nama guru terlebih dahulu.", "error");
+
+            appState.teachers.push({ id: "t_" + Date.now(), name, role });
+            document.getElementById('new-teacher-name').value = "";
+            document.getElementById('new-teacher-role').value = "";
+            saveState();
+            renderAllUI();
+            showToast("Guru baru ditambahkan!");
+        }
+
+        function removeTeacher(id) {
+            if (appState.teachers.length <= 1) return showToast("Minimal harus ada 1 guru.", "error");
+            appState.teachers = appState.teachers.filter(t => t.id !== id);
+            if (appState.activeTeacherId === id) appState.activeTeacherId = appState.teachers[0].id;
+            saveState();
+            renderAllUI();
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_E-Rapor_Quran_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("File backup JSON berhasil diunduh!");
+        }
+
+        function mergeBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const incoming = JSON.parse(e.target.result);
+                    if (!incoming.santriList) throw new Error("Format file tidak valid");
+
+                    let mergedCount = 0;
+                    incoming.santriList.forEach(incS => {
+                        const existingIdx = appState.santriList.findIndex(x => x.nis === incS.nis && x.nama === incS.nama);
+                        if (existingIdx === -1) {
+                            appState.santriList.push(incS);
+                            mergedCount++;
+                        } else {
+                            // Gabung cerdas: ambil data yang lebih baru atau gabungkan setoran tahfizh
+                            const cur = appState.santriList[existingIdx];
+                            if ((incS.updatedAt || 0) >= (cur.updatedAt || 0)) {
+                                appState.santriList[existingIdx] = incS;
+                                mergedCount++;
+                            }
+                        }
+                    });
+
+                    // Gabung daftar guru
+                    (incoming.teachers || []).forEach(incT => {
+                        if (!appState.teachers.some(t => t.name === incT.name)) {
+                            appState.teachers.push(incT);
+                        }
+                    });
+
+                    saveState();
+                    renderAllUI();
+                    showToast(`Berhasil menggabungkan ${mergedCount} data santri dari file guru!`);
+                } catch (err) {
+                    showToast("Gagal membaca file JSON: " + err.message, "error");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToSampleData() {
+            appState = structuredClone(DEFAULT_STATE);
+            appState.santriList.forEach(s => s.deskripsi = generateAutoDescription(s));
+            saveState();
+            renderAllUI();
+            showToast("Data contoh berhasil dimuat ulang!");
+        }
+
+        async function connectFirebaseCloud(silent = false) {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            if (!raw) return !silent && showToast("Tempelkan JSON Firebase Config terlebih dahulu.", "error");
+
+            try {
+                const config = JSON.parse(raw);
+                const { initializeApp, getAuth, signInAnonymously, getFirestore, onSnapshot, collection } = window._fbModules;
+                const fbApp = initializeApp(config, "RaporQuranCloudApp");
+                const auth = getAuth(fbApp);
+                await signInAnonymously(auth);
+                dbCloud = getFirestore(fbApp);
+                isCloudConnected = true;
+                localStorage.setItem(FB_CONFIG_KEY, raw);
+
+                document.getElementById('sync-label').textContent = "Cloud Real-Time Aktif";
+                document.getElementById('sync-dot').className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+
+                // Listener real-time santri
+                onSnapshot(collection(dbCloud, "rapor_quran_santri"), (snap) => {
+                    snap.docChanges().forEach(change => {
+                        const data = change.doc.data();
+                        const idx = appState.santriList.findIndex(x => x.id === data.id);
+                        if (idx === -1) appState.santriList.push(data);
+                        else appState.santriList[idx] = data;
+                    });
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    renderAllUI();
+                }, err => console.error(err));
+
+                if (!silent) showToast("Terhubung ke Cloud Real-Time! Semua guru kini sinkron otomatis.");
+            } catch (err) {
+                if (!silent) showToast("Config Firebase tidak valid: " + err.message, "error");
+            }
+        }
+
+        function disconnectFirebaseCloud() {
+            localStorage.removeItem(FB_CONFIG_KEY);
+            isCloudConnected = false;
+            dbCloud = null;
+            document.getElementById('sync-label').textContent = "Mode Lokal + JSON";
+            document.getElementById('sync-dot').className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+            showToast("Kembali ke Mode Penyimpanan Lokal.");
+        }
+
+        // =========================================================================
+        // 11. HELPER NAVIGASI, MODAL & TOAST
+        // =========================================================================
+        function switchTab(tabName) {
+            ['input', 'preview', 'santri', 'settings'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.className = "nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-1.5 whitespace-nowrap";
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.className = "nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 text-emerald-950 shadow transition flex items-center gap-1.5 whitespace-nowrap";
+
+            if (tabName === 'preview') renderRaporPreview();
+            if (tabName === 'santri') renderSantriTable();
+        }
+
+        function showToast(msg, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === "error" ? "bg-rose-600" : "bg-slate-900";
+            const icon = type === "error" ? "fa-circle-exclamation" : "fa-circle-check text-emerald-400";
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal(title, bodyHtml, actionsHtml) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('modal-actions').innerHTML = actionsHtml;
+            const m = document.getElementById('custom-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('custom-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
