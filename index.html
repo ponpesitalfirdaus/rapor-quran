@@ -393,7 +393,7 @@
                 <!-- KOLOM KANAN: PENILAIAN TAHSIN (FASIH & SANTUN), TAHFIZH & DESKRIPSI (7 Kolom) -->
                 <div class="lg:col-span-7 space-y-5">
 
-                    <!-- 5. Penilaian Tahsin (Elemen Fasih & Santun - Nilai Mutu A/B/C/D) -->
+                    <!-- 5. Penilaian Tahsin (Elemen Fasih & Santun - Nilai Mutu A/B/C/D + Buka/Tutup Kunci Manual) -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                             <div>
@@ -401,7 +401,7 @@
                                     <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">5</span>
                                     Penilaian Tahsin (Capaian Perkembangan Fasih & Santun)
                                 </h2>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Pilih <b>Nilai Mutu (A/B/C/D)</b> pada tiap indikator, maka deskripsi capaian terisi otomatis.</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Pilih <b>Nilai Mutu (A/B/C/D)</b> untuk deskripsi otomatis, atau klik ikon <b>Gembok</b> untuk membuka kunci & edit manual.</p>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[11px] font-semibold text-slate-500">Set Semua Mutu:</span>
@@ -421,14 +421,14 @@
                             <input type="text" id="inp-jilid-halaman" oninput="updateBiodataField('jilidHalaman', this.value)" placeholder="Contoh: 25 atau ..." class="w-28 rounded-lg border border-lime-400 px-2.5 py-1 text-xs font-bold bg-white">
                         </div>
 
-                        <div class="overflow-x-auto max-h-[390px] overflow-y-auto border border-slate-200 rounded-xl">
+                        <div class="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-200 rounded-xl">
                             <table class="w-full text-xs border-collapse">
                                 <thead class="sticky top-0 z-10">
                                     <tr class="bg-lime-200 text-slate-900 border-b border-slate-300">
-                                        <th class="p-2 text-left w-20">Elemen</th>
-                                        <th class="p-2 text-left w-36">Lingkup Perkembangan</th>
-                                        <th class="p-2 text-center w-20">Mutu</th>
-                                        <th class="p-2 text-left">Capaian Perkembangan (Otomatis)</th>
+                                        <th class="p-2 text-left w-16">Elemen</th>
+                                        <th class="p-2 text-left w-32">Lingkup Perkembangan</th>
+                                        <th class="p-2 text-center w-16">Mutu</th>
+                                        <th class="p-2 text-left">Capaian Perkembangan (Otomatis / Buka Kunci Manual)</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tahsin-mutu-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
@@ -964,8 +964,14 @@
         };
 
         // =========================================================================
-        // 2. STRUKTUR INDIKATOR TAHSIN (ELEMEN FASIH & SANTUN)
+        // 2. STRUKTUR INDIKATOR TAHSIN (ELEMEN FASIH & SANTUN) & PERAN GURU
         // =========================================================================
+        const HALAQAH_ROLES = [
+            "Multi-Halaqah (SMP IT, SMA IT & Pondok)",
+            "Halaqah Sekolah (SMP IT & SMA IT)",
+            "Halaqah Pondok"
+        ];
+
         const TAHSIN_INDICATORS = [
             {
                 key: "fasih_tajwid_a",
@@ -1089,6 +1095,14 @@
             }
         }
 
+        function getEffectiveTahsinIndicatorText(s, key) {
+            if (s && s.tahsinCustomText && typeof s.tahsinCustomText[key] === 'string') {
+                return s.tahsinCustomText[key];
+            }
+            const mutuVal = (s?.tahsinMutu?.[key] || "B").toUpperCase();
+            return buildTahsinIndicatorText(key, mutuVal, s?.nama, s?.jilidHalaman);
+        }
+
         // =========================================================================
         // 3. DATABASE 114 SURAT AL-QUR'AN (AUTOCOMPLETE NOMOR SURAT & JUZ)
         // =========================================================================
@@ -1156,7 +1170,7 @@
         // =========================================================================
         // 4. KONSTANTA & DATA AWAL APLIKASI
         // =========================================================================
-        const STORAGE_KEY = 'erapor_fitrah_insani_db_v7';
+        const STORAGE_KEY = 'erapor_fitrah_insani_db_v8';
         const DRIVE_LOGO_ID = '1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_';
         const DRIVE_LOGO_URL = `https://lh3.googleusercontent.com/d/${DRIVE_LOGO_ID}`;
 
@@ -1223,7 +1237,7 @@
             units: JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG)),
             teachers: [
                 { id: "guru_1", name: "Ahmad Khaetami, S.Pd.", nik: "", role: "Multi-Halaqah (SMP IT, SMA IT & Pondok)" },
-                { id: "guru_2", name: "Ustadz Muhammad Yusuf, Lc.", nik: "", role: "Guru Halaqah Pondok" }
+                { id: "guru_2", name: "Ustadz Muhammad Yusuf, Lc.", nik: "", role: "Halaqah Pondok" }
             ],
             santriList: [
                 {
@@ -1237,6 +1251,7 @@
                     tahunPelajaran: "2024/2025",
                     jilidHalaman: "...",
                     tahsinMutu: createDefaultTahsinMutu(),
+                    tahsinCustomText: {},
                     tahfizh: [
                         { id: "h1", noSurat: "71", namaSurat: "Nuh", ayat: "1-28", juz: "29", lembar: 0.75, tajwid: 75, makhraj: 78, kelancaran: 80 },
                         { id: "h2", noSurat: "70", namaSurat: "Al-Ma'arij", ayat: "1-44", juz: "29", lembar: 0.75, tajwid: 80, makhraj: 80, kelancaran: 87 },
@@ -1290,6 +1305,16 @@
             dl.innerHTML = QURAN_SURAHS.map(s => `<option value="${s.name}">QS. ${s.no}: ${s.name} (Juz ${s.juz})</option>`).join('');
         }
 
+        function normalizeHalaqahRole(role) {
+            const r = String(role || "").trim();
+            if (HALAQAH_ROLES.includes(r)) return r;
+            const low = r.toLowerCase();
+            if (low.includes("multi")) return "Multi-Halaqah (SMP IT, SMA IT & Pondok)";
+            if (low.includes("pondok")) return "Halaqah Pondok";
+            if (low.includes("sekolah")) return "Halaqah Sekolah (SMP IT & SMA IT)";
+            return HALAQAH_ROLES[0];
+        }
+
         function getUnitConfig(jenjang) {
             if (!appState.units) {
                 appState.units = JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG));
@@ -1316,12 +1341,14 @@
                 const cls = String(s.kelas || "").toUpperCase();
                 s.jenjang = (cls.startsWith("X") || cls.includes("SMA")) ? "SMA IT Al Firdaus" : "SMP IT Al Firdaus";
             }
-            // Sinkronkan dengan periode global apabila tersedia
             if (appState && appState.globalSemester) s.semester = appState.globalSemester;
             if (appState && appState.globalTahunPelajaran) s.tahunPelajaran = appState.globalTahunPelajaran;
 
             if (!s.tahsinMutu || typeof s.tahsinMutu !== 'object') {
                 s.tahsinMutu = createDefaultTahsinMutu();
+            }
+            if (!s.tahsinCustomText || typeof s.tahsinCustomText !== 'object') {
+                s.tahsinCustomText = {};
             }
             TAHSIN_INDICATORS.forEach(item => {
                 if (!s.tahsinMutu[item.key]) s.tahsinMutu[item.key] = "B";
@@ -1340,7 +1367,7 @@
         }
 
         function loadLocalState() {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('erapor_fitrah_insani_db_v7');
             if (raw) {
                 try {
                     const parsed = JSON.parse(raw);
@@ -1369,7 +1396,8 @@
 
             appState.teachers = (appState.teachers || []).map(t => ({
                 ...t,
-                nik: t.nik || ""
+                nik: t.nik || "",
+                role: normalizeHalaqahRole(t.role)
             }));
 
             appState.santriList.forEach(s => {
@@ -1485,7 +1513,11 @@
                         };
                     }
                     if (Array.isArray(meta.teachers) && meta.teachers.length > 0) {
-                        appState.teachers = meta.teachers.map(t => ({ ...t, nik: t.nik || "" }));
+                        appState.teachers = meta.teachers.map(t => ({
+                            ...t,
+                            nik: t.nik || "",
+                            role: normalizeHalaqahRole(t.role)
+                        }));
                     }
                     appState.santriList.forEach(s => {
                         s.semester = appState.globalSemester;
@@ -1624,18 +1656,15 @@ service cloud.firestore {
         function calculateSantriScores(s) {
             ensureSantriStructure(s);
 
-            // 1. Tahsin (Berdasarkan 11 Indikator Fasih & Santun)
             const mutuList = TAHSIN_INDICATORS.map(item => (s.tahsinMutu[item.key] || "B").toUpperCase());
             const nilaiTahsin = Math.round(mutuList.reduce((acc, m) => acc + mutuToScore(m), 0) / mutuList.length);
             const mutuTahsin = scoreToMutu(nilaiTahsin);
 
-            // Hitung rata-rata khusus elemen Fasih & Santun
             const fasihKeys = TAHSIN_INDICATORS.filter(i => i.elemen === "Fasih" || i.key.startsWith("fasih_")).map(i => i.key);
             const santunKeys = TAHSIN_INDICATORS.filter(i => i.elemen === "Santun" || i.key.startsWith("santun_")).map(i => i.key);
             const fasihAvg = Math.round(fasihKeys.reduce((acc, k) => acc + mutuToScore(s.tahsinMutu[k]), 0) / fasihKeys.length);
             const santunAvg = Math.round(santunKeys.reduce((acc, k) => acc + mutuToScore(s.tahsinMutu[k]), 0) / santunKeys.length);
 
-            // 2. Tahfizh
             const tahfizhRows = (s.tahfizh || []).map(row => {
                 const tj = Number(row.tajwid) || 0;
                 const mk = Number(row.makhraj) || 0;
@@ -1705,7 +1734,6 @@ service cloud.firestore {
             const c = calculateSantriScores(s);
             const namaPanggilan = getFirstName(s.nama);
 
-            // Paragraf 1: Kesimpulan Tahsin (Fasih & Santun)
             let ketFasih = "baik dalam penguasaan tajwid dan kelancaran bacaan Al-Qur'an";
             if (c.fasihMutu === "A") ketFasih = "sangat baik dalam penguasaan tajwid serta kelancaran bacaan Al-Qur'an";
             else if (c.fasihMutu === "C") ketFasih = "cukup baik dalam penguasaan tajwid dan kelancaran bacaan Al-Qur'an";
@@ -1717,7 +1745,6 @@ service cloud.firestore {
 
             const p1 = `Alhamdulillah ananda ${namaPanggilan} menunjukkan capaian ${ketFasih} (Mutu Fasih: ${c.fasihMutu}), serta ${ketSantun} (Mutu Santun: ${c.santunMutu}).`;
 
-            // Paragraf 2: Kesimpulan Kuantitas & Kualitas Hafalan Semester
             const semName = (appState?.globalSemester || s.semester || "Genap").toLowerCase();
             const lembarSetorStr = formatIndoDecimal(c.jumlahLembar);
             const targetSemStr = formatIndoDecimal(s.targetDescSem || c.targetLembar);
@@ -1730,7 +1757,6 @@ service cloud.firestore {
 
             const p2 = `Selama 3 bulan di semester ${semName}, ananda telah menyetorkan hafalan sebanyak ${lembarSetorStr} lembar dari target hafalan ${targetSemStr} lembar dengan kualitas hafalan ${predikatKualitas} (Tajwid ${c.avgTajwid}, Makhraj ${c.avgMakhraj}, Kelancaran ${c.avgKelancaran}).`;
 
-            // Paragraf 3: Kesimpulan Akumulasi Hafalan di Sekolah
             const unitCfg = getUnitConfig(s.jenjang);
             const sekolahName = unitCfg.name
                 .replace("SMP ISLAM TERPADU", "SMP IT")
@@ -1745,7 +1771,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 8. RENDER FORM INPUT & INTERAKSI REAL-TIME
+        // 8. RENDER FORM INPUT & INTERAKSI REAL-TIME (TERMASUK BUKA/TUTUP KUNCI TAHSIN)
         // =========================================================================
         function renderAll() {
             const activeS = getActiveSantri();
@@ -1904,7 +1930,6 @@ service cloud.firestore {
             document.getElementById('inp-tasmi-label').value = s.tasmiLabel || "TASMI' Juz 30";
             document.getElementById('inp-tasmi-nilai').value = s.tasmiNilai || "-";
 
-            // Absensi Sekolah & Pondok
             recalculateAttendanceObject(s.absensi.sekolah);
             recalculateAttendanceObject(s.absensi.pondok);
 
@@ -1933,10 +1958,8 @@ service cloud.firestore {
                 document.getElementById('last-edited-badge').textContent = `Diisi: ${s.updatedBy}`;
             }
 
-            // Render Tabel Tahsin Mutu (Fasih & Santun)
             renderTahsinMutuFormTable(s);
 
-            // Render Tabel Tahfizh Input
             const tahfizhBody = document.getElementById('tahfizh-input-tbody');
             tahfizhBody.innerHTML = (s.tahfizh || []).map((row, idx) => {
                 const nilai = Math.round(((Number(row.tajwid) || 0) + (Number(row.makhraj) || 0) + (Number(row.kelancaran) || 0)) / 3);
@@ -1981,10 +2004,14 @@ service cloud.firestore {
         function renderTahsinMutuFormTable(s) {
             const tbody = document.getElementById('tahsin-mutu-tbody');
             if (!tbody) return;
+            if (!s.tahsinCustomText) s.tahsinCustomText = {};
 
             tbody.innerHTML = TAHSIN_INDICATORS.map(item => {
                 const curVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
-                const autoText = buildTahsinIndicatorText(item.key, curVal, s.nama, s.jilidHalaman);
+                const isUnlocked = typeof s.tahsinCustomText[item.key] === 'string';
+                const displayHTML = isUnlocked
+                    ? s.tahsinCustomText[item.key]
+                    : buildTahsinIndicatorText(item.key, curVal, s.nama, s.jilidHalaman);
 
                 const elemenTd = item.elemen
                     ? `<td rowspan="${item.elemenRowSpan}" class="p-2 font-bold text-slate-800 bg-slate-50 align-top border-r border-slate-200">${item.elemen}</td>`
@@ -1994,33 +2021,79 @@ service cloud.firestore {
                     : '';
 
                 return `
-                    <tr class="hover:bg-lime-50/40">
+                    <tr class="${isUnlocked ? 'bg-amber-50/40' : 'hover:bg-lime-50/40'}">
                         ${elemenTd}
                         ${lingkupTd}
                         <td class="p-1.5 text-center align-top border-r border-slate-200">
-                            <select onchange="updateTahsinMutu('${item.key}', this.value)" class="rounded-lg border border-lime-400 px-2 py-1 text-xs font-extrabold bg-white text-slate-900 focus:ring-2 focus:ring-emerald-500">
+                            <select onchange="updateTahsinMutu('${item.key}', this.value)" class="rounded-lg border border-lime-400 px-1.5 py-1 text-xs font-extrabold bg-white text-slate-900 focus:ring-2 focus:ring-emerald-500">
                                 <option value="A" ${curVal === 'A' ? 'selected' : ''}>A</option>
                                 <option value="B" ${curVal === 'B' ? 'selected' : ''}>B</option>
                                 <option value="C" ${curVal === 'C' ? 'selected' : ''}>C</option>
                                 <option value="D" ${curVal === 'D' ? 'selected' : ''}>D</option>
                             </select>
                         </td>
-                        <td class="p-2 text-[11px] leading-snug text-slate-700" id="mutu-desc-${item.key}">${autoText}</td>
+                        <td class="p-2 text-[11px] leading-snug text-slate-700 align-top">
+                            <div class="flex items-start justify-between gap-2">
+                                <div id="mutu-desc-${item.key}"
+                                     ${isUnlocked ? `contenteditable="true" oninput="updateCustomTahsinDesc('${item.key}', this.innerHTML)"` : ''}
+                                     class="flex-1 ${isUnlocked ? 'bg-white border border-amber-400 rounded-lg p-1.5 text-slate-900 shadow-2xs focus:outline-none focus:ring-2 focus:ring-amber-400' : ''}">${displayHTML}</div>
+                                <button type="button" onclick="toggleTahsinLock('${item.key}')"
+                                        title="${isUnlocked ? 'Terkunci Manual (Klik untuk kembali ke otomatis)' : 'Terkunci Otomatis (Klik untuk buka kunci & edit manual)'}"
+                                        class="shrink-0 px-2 py-1 rounded-lg border text-[10px] font-bold transition flex items-center gap-1 ${isUnlocked ? 'bg-amber-100 border-amber-400 text-amber-900 hover:bg-amber-200' : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200'}">
+                                    <i class="fa-solid ${isUnlocked ? 'fa-lock-open' : 'fa-lock'}"></i>
+                                    <span class="hidden sm:inline">${isUnlocked ? 'Manual' : 'Auto'}</span>
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function toggleTahsinLock(key) {
+            const s = getActiveSantri();
+            if (!s) return;
+            if (!s.tahsinCustomText) s.tahsinCustomText = {};
+
+            if (typeof s.tahsinCustomText[key] === 'string') {
+                // Kunci kembali ke mode otomatis
+                delete s.tahsinCustomText[key];
+                showToast("Deskripsi indikator dikunci kembali ke mode otomatis.");
+            } else {
+                // Buka kunci agar bisa diedit manual
+                const curVal = (s.tahsinMutu[key] || "B").toUpperCase();
+                s.tahsinCustomText[key] = buildTahsinIndicatorText(key, curVal, s.nama, s.jilidHalaman);
+                showToast("Kunci dibuka! Silakan edit teks capaian secara manual.");
+            }
+            stampSantriEditor(s);
+            renderTahsinMutuFormTable(s);
+            renderRaporPreview();
+            saveState(true, s);
+        }
+
+        function updateCustomTahsinDesc(key, htmlVal) {
+            const s = getActiveSantri();
+            if (!s) return;
+            if (!s.tahsinCustomText) s.tahsinCustomText = {};
+            s.tahsinCustomText[key] = htmlVal;
+            stampSantriEditor(s);
+            renderRaporPreview();
+            saveState(true, s);
         }
 
         function updateTahsinMutu(key, val) {
             const s = getActiveSantri();
             if (!s) return;
             s.tahsinMutu[key] = val;
-            const descCell = document.getElementById(`mutu-desc-${key}`);
-            if (descCell) {
-                descCell.innerHTML = buildTahsinIndicatorText(key, val, s.nama, s.jilidHalaman);
+            if (!s.tahsinCustomText || typeof s.tahsinCustomText[key] !== 'string') {
+                const descCell = document.getElementById(`mutu-desc-${key}`);
+                if (descCell) {
+                    descCell.innerHTML = buildTahsinIndicatorText(key, val, s.nama, s.jilidHalaman);
+                }
             }
             stampSantriEditor(s);
             refreshLiveCalculationAndDesc();
+            renderRaporPreview();
             saveState(true, s);
         }
 
@@ -2031,6 +2104,7 @@ service cloud.firestore {
             stampSantriEditor(s);
             renderTahsinMutuFormTable(s);
             refreshLiveCalculationAndDesc();
+            renderRaporPreview();
             saveState(true, s);
             showToast(`Semua indikator Tahsin diatur ke Mutu ${val}!`);
         }
@@ -2235,10 +2309,10 @@ service cloud.firestore {
                 ? (findTeacherNikByName(s.guruSekolahName) || "")
                 : (findTeacherNikByName(sch.guruSekolahName) || sch.guruSekolahNik || "");
 
-            // Render Baris Tabel Tahsin
+            // Render Baris Tabel Tahsin (Menggunakan teks kustom manual jika gembok dibuka)
             const tahsinMutuRowsHTML = TAHSIN_INDICATORS.map(item => {
                 const mutuVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
-                const capaianText = buildTahsinIndicatorText(item.key, mutuVal, s.nama, s.jilidHalaman);
+                const capaianText = getEffectiveTahsinIndicatorText(s, item.key);
 
                 const elemenCell = item.elemen
                     ? `<td rowspan="${item.elemenRowSpan}" style="vertical-align:top; font-weight:bold; width:56px;">${item.elemen}</td>`
@@ -2257,7 +2331,6 @@ service cloud.firestore {
                 `;
             }).join('');
 
-            // Render Baris Tabel Tahfizh
             const tahfizhRowsHTML = c.tahfizhRows.map((r, i) => `
                 <tr>
                     <td style="text-align:center; width:24px;">${i + 1}</td>
@@ -2568,7 +2641,7 @@ service cloud.firestore {
 
             TAHSIN_INDICATORS.forEach(item => {
                 const mutuVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
-                const plainText = buildTahsinIndicatorText(item.key, mutuVal, s.nama, s.jilidHalaman)
+                const plainText = getEffectiveTahsinIndicatorText(s, item.key)
                     .replace(/<br>/g, " ")
                     .replace(/<[^>]+>/g, "");
                 rows.push([item.elemen || "", item.lingkup || "", mutuVal, plainText]);
@@ -2672,6 +2745,7 @@ service cloud.firestore {
                             tahunPelajaran: appState.globalTahunPelajaran,
                             jilidHalaman: "...",
                             tahsinMutu: createDefaultTahsinMutu(),
+                            tahsinCustomText: {},
                             tahfizh: [],
                             targetLembar: sample.targetLembar || 5,
                             overrideKuantitas: null,
@@ -2831,6 +2905,7 @@ service cloud.firestore {
                 tahunPelajaran: appState.globalTahunPelajaran,
                 jilidHalaman: "...",
                 tahsinMutu: createDefaultTahsinMutu(),
+                tahsinCustomText: {},
                 tahfizh: [],
                 targetLembar: sample.targetLembar || 5,
                 overrideKuantitas: null,
@@ -2991,6 +3066,7 @@ service cloud.firestore {
                 s.semester = newSem;
                 s.tahunPelajaran = newTp;
                 s.tahsinMutu = createDefaultTahsinMutu();
+                s.tahsinCustomText = {};
                 s.tahfizh = [];
                 s.tasmiNilai = "-";
                 s.absensi = {
@@ -3171,7 +3247,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 13. PENGATURAN SEKOLAH, PERIODE GLOBAL, TIM GURU (NIK & EDIT) & BACKUP
+        // 13. PENGATURAN SEKOLAH, PERIODE GLOBAL, TIM GURU (3 PERAN HALAQAH) & BACKUP
         // =========================================================================
         function saveGlobalPeriodSettings() {
             const newSem = document.getElementById('set-global-semester').value;
@@ -3222,7 +3298,7 @@ service cloud.firestore {
                     <tr class="hover:bg-slate-50">
                         <td class="p-2.5 font-bold text-slate-800">${t.name}</td>
                         <td class="p-2.5 text-slate-600 font-mono text-[11px]">${t.nik || '-'}</td>
-                        <td class="p-2.5 text-slate-500 text-[11px]">${t.role || 'Guru Learning Qur\'an'}</td>
+                        <td class="p-2.5 text-slate-600 text-[11px] font-medium">${normalizeHalaqahRole(t.role)}</td>
                         <td class="p-2.5 text-center">
                             <div class="flex items-center justify-center gap-1">
                                 <button onclick="openEditTeacherModal('${t.id}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold" title="Edit Guru">
@@ -3292,6 +3368,7 @@ service cloud.firestore {
         }
 
         function openAddTeacherModal() {
+            const roleOptions = HALAQAH_ROLES.map(r => `<option value="${r}">${r}</option>`).join('');
             openModal(
                 "Tambah Guru Pengisi Nilai",
                 `
@@ -3305,12 +3382,9 @@ service cloud.firestore {
                         <input type="text" id="modal-teacher-nik" placeholder="Contoh: 199501012020011001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Lingkup Halaqah</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran Halaqah</label>
                         <select id="modal-teacher-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
-                            <option value="Multi-Halaqah (SMP IT, SMA IT & Pondok)">Multi-Halaqah (SMP IT, SMA IT & Pondok)</option>
-                            <option value="Guru Halaqah Sekolah (SMP IT)">Guru Halaqah Sekolah (SMP IT)</option>
-                            <option value="Guru Halaqah Sekolah (SMA IT)">Guru Halaqah Sekolah (SMA IT)</option>
-                            <option value="Guru Halaqah Pondok">Guru Halaqah Pondok</option>
+                            ${roleOptions}
                         </select>
                     </div>
                 </div>
@@ -3324,7 +3398,7 @@ service cloud.firestore {
             const name = document.getElementById('modal-teacher-name').value.trim();
             if (!name) return showToast("Nama guru wajib diisi!", "error");
             const nik = document.getElementById('modal-teacher-nik').value.trim();
-            const role = document.getElementById('modal-teacher-role').value.trim();
+            const role = normalizeHalaqahRole(document.getElementById('modal-teacher-role').value.trim());
             const newTeacher = { id: "guru_" + Date.now(), name, nik, role };
             appState.teachers.push(newTeacher);
             appState.activeTeacherId = newTeacher.id;
@@ -3337,13 +3411,8 @@ service cloud.firestore {
         function openEditTeacherModal(id) {
             const t = appState.teachers.find(x => x.id === id);
             if (!t) return;
-            const roles = [
-                "Multi-Halaqah (SMP IT, SMA IT & Pondok)",
-                "Guru Halaqah Sekolah (SMP IT)",
-                "Guru Halaqah Sekolah (SMA IT)",
-                "Guru Halaqah Pondok"
-            ];
-            const roleOptions = roles.map(r => `<option value="${r}" ${t.role === r ? 'selected' : ''}>${r}</option>`).join('');
+            const currentRole = normalizeHalaqahRole(t.role);
+            const roleOptions = HALAQAH_ROLES.map(r => `<option value="${r}" ${currentRole === r ? 'selected' : ''}>${r}</option>`).join('');
 
             openModal(
                 "Edit Data Guru Pengisi Nilai",
@@ -3358,7 +3427,7 @@ service cloud.firestore {
                         <input type="text" id="modal-edit-teacher-nik" value="${t.nik || ''}" placeholder="Nomor Induk Kepegawaian" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Lingkup Halaqah</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran Halaqah</label>
                         <select id="modal-edit-teacher-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
                             ${roleOptions}
                         </select>
@@ -3377,13 +3446,12 @@ service cloud.firestore {
             if (!newName) return showToast("Nama guru wajib diisi!", "error");
             const oldName = t.name;
             const newNik = document.getElementById('modal-edit-teacher-nik').value.trim();
-            const newRole = document.getElementById('modal-edit-teacher-role').value.trim();
+            const newRole = normalizeHalaqahRole(document.getElementById('modal-edit-teacher-role').value.trim());
 
             t.name = newName;
             t.nik = newNik;
             t.role = newRole;
 
-            // Perbarui nama guru yang sudah terpasang di santri jika namanya diedit
             if (oldName !== newName) {
                 appState.santriList.forEach(s => {
                     if (s.guruPondokName === oldName) s.guruPondokName = newName;
