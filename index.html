@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-Rapor Learning Qur'an - SMP IT Fitrah Insani</title>
+    <title>E-Rapor Learning Qur'an - SMP IT & SMA IT Al Firdaus</title>
     <!-- Favicon Google Drive & Fallback -->
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_">
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_">
@@ -131,7 +131,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-sm sm:text-base leading-tight tracking-tight">E-Rapor Learning Qur'an</h1>
-                    <p id="nav-school-name" class="text-[11px] text-emerald-200 font-medium">SMP ISLAM TERPADU FITRAH INSANI</p>
+                    <p id="nav-school-name" class="text-[11px] text-emerald-200 font-medium">YAYASAN AL FIRDAUS (SMP IT & SMA IT)</p>
                 </div>
             </div>
 
@@ -162,7 +162,14 @@
                 </button>
                 <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-xl border border-white/15">
                     <i class="fa-solid fa-chalkboard-user text-amber-300 text-xs"></i>
-                    <select id="active-teacher-select" onchange="changeActiveTeacher(this.value)" class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer max-w-[145px] truncate"></select>
+                    <select id="active-teacher-select" onchange="changeActiveTeacher(this.value)" class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer max-w-[135px] truncate"></select>
+                </div>
+                <div class="flex items-center gap-1.5 bg-amber-400/20 px-2.5 py-1 rounded-xl border border-amber-300/40" title="Mode Sesi Halaqah Aktif (Otomatis mengisi penandatangan & sorotan absensi)">
+                    <i class="fa-solid fa-mosque text-amber-300 text-xs"></i>
+                    <select id="active-session-select" onchange="changeActiveSession(this.value)" class="bg-transparent text-xs font-bold text-amber-200 focus:outline-none cursor-pointer">
+                        <option value="sekolah" class="text-slate-900">Halaqah Sekolah</option>
+                        <option value="pondok" class="text-slate-900">Halaqah Pondok</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -179,8 +186,13 @@
         <section id="tab-input" class="no-print space-y-5">
             <!-- Selector Santri Aktif & Quick Action -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Santri Aktif:</span>
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[280px]">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Jenjang:</span>
+                    <select id="input-jenjang-filter" onchange="filterInputSantriDropdown()" class="rounded-xl border border-emerald-300 px-2.5 py-2 text-xs font-bold text-emerald-950 bg-emerald-50 focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua (SMP & SMA)</option>
+                        <option value="SMP IT Al Firdaus">SMP IT Al Firdaus</option>
+                        <option value="SMA IT Al Firdaus">SMA IT Al Firdaus</option>
+                    </select>
                     <select id="active-santri-select" onchange="selectSantri(this.value)" class="flex-1 max-w-md rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
                     <button onclick="openAddSantriModal()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                         <i class="fa-solid fa-user-plus"></i> Tambah Santri
@@ -236,6 +248,13 @@
                                 <input type="text" id="inp-nisn" oninput="updateBiodataField('nisn', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div>
+                                <label class="block text-xs font-semibold text-emerald-800 mb-1">Jenjang Sekolah</label>
+                                <select id="inp-jenjang" onchange="updateBiodataField('jenjang', this.value)" class="w-full rounded-xl border border-emerald-300 px-3 py-2 text-sm font-bold bg-emerald-50/60 text-emerald-950 focus:ring-2 focus:ring-emerald-500">
+                                    <option value="SMP IT Al Firdaus">SMP IT Al Firdaus</option>
+                                    <option value="SMA IT Al Firdaus">SMA IT Al Firdaus</option>
+                                </select>
+                            </div>
+                            <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
                                 <input type="text" id="inp-kelas" oninput="updateBiodataField('kelas', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
                             </div>
@@ -279,7 +298,7 @@
                         </h2>
 
                         <!-- Absensi Jam Sekolah -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div id="card-absensi-sekolah" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 transition-all">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-school text-emerald-700 mr-1"></i> Absensi pada Jam Sekolah</span>
                                 <div class="flex items-center gap-1.5 text-xs">
@@ -309,7 +328,7 @@
                         </div>
 
                         <!-- Absensi Jam Pondok -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div id="card-absensi-pondok" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 transition-all">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-mosque text-emerald-700 mr-1"></i> Absensi pada Jam Pondok</span>
                                 <div class="flex items-center gap-1.5 text-xs">
@@ -358,13 +377,18 @@
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Total Akumulasi Juz di Sekolah</label>
                                 <input type="text" id="inp-akumulasi-juz" oninput="updateBiodataField('akumulasiJuzText', this.value)" placeholder="1 Juz 0,5 lembar (Juz 29,28)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Pondok (Opsional)</label>
-                                <input type="text" id="inp-santri-guru-pondok" oninput="updateBiodataField('guruPondokName', this.value)" placeholder="Default sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            <div class="sm:col-span-2 pt-1">
+                                <button type="button" onclick="applyActiveTeacherToSantri()" class="w-full py-1.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-signature"></i> Terapkan Nama Guru & Sesi Aktif ke Tanda Tangan Santri Ini
+                                </button>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Sekolah (Opsional)</label>
-                                <input type="text" id="inp-santri-guru-sekolah" oninput="updateBiodataField('guruSekolahName', this.value)" placeholder="Default sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Pondok</label>
+                                <input type="text" id="inp-santri-guru-pondok" oninput="updateBiodataField('guruPondokName', this.value)" placeholder="Otomatis / Default Pondok" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Sekolah</label>
+                                <input type="text" id="inp-santri-guru-sekolah" oninput="updateBiodataField('guruSekolahName', this.value)" placeholder="Otomatis / Default Sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
                             </div>
                         </div>
                     </div>
@@ -580,6 +604,11 @@
                         <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
                         <input type="text" id="santri-search-input" oninput="renderSantriTable()" placeholder="Cari nama santri, NIS, atau NISN..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500">
                     </div>
+                    <select id="santri-jenjang-filter" onchange="renderSantriTable()" class="rounded-xl border border-emerald-300 px-3 py-2 text-xs font-bold bg-emerald-50 text-emerald-950">
+                        <option value="ALL">Semua Jenjang</option>
+                        <option value="SMP IT Al Firdaus">SMP IT Al Firdaus</option>
+                        <option value="SMA IT Al Firdaus">SMA IT Al Firdaus</option>
+                    </select>
                     <select id="santri-class-filter" onchange="renderSantriTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
                         <option value="ALL">Semua Kelas</option>
                     </select>
@@ -593,7 +622,7 @@
                                 <th class="p-3 text-center w-10">No</th>
                                 <th class="p-3">Nama Peserta Didik</th>
                                 <th class="p-3">NIS / NISN</th>
-                                <th class="p-3">Kelas</th>
+                                <th class="p-3">Jenjang & Kelas</th>
                                 <th class="p-3 text-center">Tahsin (Mutu)</th>
                                 <th class="p-3 text-center">Capaian Hafalan</th>
                                 <th class="p-3 text-center">Tahfizh</th>
@@ -701,15 +730,21 @@
         <section id="tab-settings" class="no-print hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-                <!-- 1. Pengaturan Kop Surat & 3 Penandatangan Rapor -->
+                <!-- 1. Pengaturan Kop Surat & 3 Penandatangan Rapor (Dual Unit: SMP IT & SMA IT) -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                    <h3 class="font-bold text-base text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-school text-emerald-700"></i> Kop Sekolah & 3 Penandatangan Rapor
-                    </h3>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-school text-emerald-700"></i> Pengaturan Unit SMP IT & SMA IT
+                        </h3>
+                        <select id="settings-unit-selector" onchange="renderSettingsFields()" class="rounded-xl border border-emerald-400 px-3 py-1.5 text-xs font-extrabold bg-emerald-50 text-emerald-950">
+                            <option value="SMP IT Al Firdaus">Unit: SMP IT Al Firdaus</option>
+                            <option value="SMA IT Al Firdaus">Unit: SMA IT Al Firdaus</option>
+                        </select>
+                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Resmi Sekolah (Kop Rapor)</label>
                             <input type="text" id="set-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
                         </div>
                         <div class="sm:col-span-2">
@@ -732,22 +767,22 @@
                             </select>
                         </div>
 
-                        <!-- Penandatangan 1: Kepala Sekolah -->
+                        <!-- Penandatangan 1: Kepala Sekolah Unit -->
                         <div class="sm:col-span-2 pt-2 border-t border-slate-100">
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">1. Kepala Sekolah (Kiri)</span>
+                            <span class="text-[11px] font-bold uppercase text-emerald-700">1. Kepala Sekolah Unit Terpilih (Kiri)</span>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
                             <input type="text" id="set-kepsek-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK Kepala Sekolah</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NUPTK Kepala Sekolah</label>
                             <input type="text" id="set-kepsek-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
                         </div>
 
                         <!-- Penandatangan 2: Guru Halaqah Pondok -->
                         <div class="sm:col-span-2 pt-2 border-t border-slate-100">
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">2. Guru Halaqah Pondok (Tengah)</span>
+                            <span class="text-[11px] font-bold uppercase text-emerald-700">2. Default Guru Halaqah Pondok (Tengah)</span>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Halaqah Pondok</label>
@@ -760,7 +795,7 @@
 
                         <!-- Penandatangan 3: Guru Halaqah Sekolah -->
                         <div class="sm:col-span-2 pt-2 border-t border-slate-100">
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">3. Guru Halaqah Sekolah (Kanan)</span>
+                            <span class="text-[11px] font-bold uppercase text-emerald-700">3. Default Guru Halaqah Sekolah Unit Ini (Kanan)</span>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Halaqah Sekolah</label>
@@ -783,11 +818,11 @@
                                     <input type="file" accept="image/*" onchange="uploadSchoolLogo('right', event)" class="hidden">
                                 </label>
                                 <button onclick="resetSchoolLogos()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">
-                                    Reset Logo Drive
+                                    Reset Logo
                                 </button>
                             </div>
                             <button onclick="saveSchoolSettings()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
-                                <i class="fa-solid fa-check mr-1"></i> Simpan Pengaturan
+                                <i class="fa-solid fa-check mr-1"></i> Simpan Pengaturan Unit
                             </button>
                         </div>
                     </div>
@@ -1102,16 +1137,14 @@
             return obj;
         }
 
-        const DEFAULT_APP_STATE = {
-            activeTeacherId: "guru_1",
-            activeSantriId: "santri_1",
-            school: {
-                name: "SMP ISLAM TERPADU FITRAH INSANI",
-                address: "Jalan Imam Bonjol gang Pinang No. 12 Langkapura baru Langkapura Bandarlampung 0721-7695049",
-                reportTitle: "LAPORAN TENGAH SEMESTER LEARNING QUR'AN",
+        const DEFAULT_UNITS_CONFIG = {
+            "SMP IT Al Firdaus": {
+                name: "SMP ISLAM TERPADU AL FIRDAUS",
+                address: "Pondok Pesantren Al Firdaus",
+                reportTitle: "LAPORAN CAPAIAN LEARNING QUR'AN",
                 reportDate: "Bandarlampung, 13 Desember 2024",
-                kepsekName: "Atikah Nurbaiti, S.Si., Gr.",
-                kepsekNik: "NIK. 201707 13 12 024",
+                kepsekName: "Kepala SMP IT Al Firdaus",
+                kepsekNik: "",
                 guruPondokName: "Ustadz Muhammad Yusuf, Lc.",
                 guruPondokNik: "",
                 guruSekolahName: "Ahmad Khaetami, S.Pd.",
@@ -1120,13 +1153,37 @@
                 logoRight: DRIVE_LOGO_URL,
                 kuantitasFormula: "kkm75"
             },
+            "SMA IT Al Firdaus": {
+                name: "SMA ISLAM TERPADU AL FIRDAUS",
+                address: "Pondok Pesantren Al Firdaus",
+                reportTitle: "LAPORAN CAPAIAN LEARNING QUR'AN",
+                reportDate: "Bandarlampung, 13 Desember 2024",
+                kepsekName: "Kepala SMA IT Al Firdaus",
+                kepsekNik: "",
+                guruPondokName: "Ustadz Muhammad Yusuf, Lc.",
+                guruPondokNik: "",
+                guruSekolahName: "Ahmad Khaetami, S.Pd.",
+                guruSekolahNik: "",
+                logoLeft: DRIVE_LOGO_URL,
+                logoRight: DRIVE_LOGO_URL,
+                kuantitasFormula: "kkm75"
+            }
+        };
+
+        const DEFAULT_APP_STATE = {
+            activeTeacherId: "guru_1",
+            activeSession: "sekolah",
+            activeSantriId: "santri_1",
+            school: JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"])),
+            units: JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG)),
             teachers: [
-                { id: "guru_1", name: "Ahmad Khaetami, S.Pd.", role: "Guru Halaqah Sekolah" },
+                { id: "guru_1", name: "Ahmad Khaetami, S.Pd.", role: "Multi-Halaqah (SMP IT, SMA IT & Pondok)" },
                 { id: "guru_2", name: "Ustadz Muhammad Yusuf, Lc.", role: "Guru Halaqah Pondok" }
             ],
             santriList: [
                 {
                     id: "santri_1",
+                    jenjang: "SMP IT Al Firdaus",
                     nama: "Aliya Hafsa Solanda",
                     nis: "1162",
                     nisn: "0171827814",
@@ -1188,7 +1245,19 @@
             dl.innerHTML = QURAN_SURAHS.map(s => `<option value="${s.name}">QS. ${s.no}: ${s.name} (Juz ${s.juz})</option>`).join('');
         }
 
+        function getUnitConfig(jenjang) {
+            if (!appState.units) {
+                appState.units = JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG));
+            }
+            const key = (jenjang && appState.units[jenjang]) ? jenjang : "SMP IT Al Firdaus";
+            return { ...DEFAULT_UNITS_CONFIG[key], ...appState.units[key] };
+        }
+
         function ensureSantriStructure(s) {
+            if (!s.jenjang) {
+                const cls = String(s.kelas || "").toUpperCase();
+                s.jenjang = (cls.startsWith("X") || cls.includes("SMA")) ? "SMA IT Al Firdaus" : "SMP IT Al Firdaus";
+            }
             if (!s.tahsinMutu || typeof s.tahsinMutu !== 'object') {
                 s.tahsinMutu = createDefaultTahsinMutu();
             }
@@ -1214,7 +1283,11 @@
                     appState = {
                         ...JSON.parse(JSON.stringify(DEFAULT_APP_STATE)),
                         ...parsed,
-                        school: { ...DEFAULT_APP_STATE.school, ...(parsed.school || {}) }
+                        school: { ...DEFAULT_APP_STATE.school, ...(parsed.school || {}) },
+                        units: {
+                            "SMP IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"], ...(parsed.units?.["SMP IT Al Firdaus"] || parsed.school || {}) },
+                            "SMA IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"], ...(parsed.units?.["SMA IT Al Firdaus"] || {}) }
+                        }
                     };
                     if (!Array.isArray(appState.santriList) || appState.santriList.length === 0) {
                         appState.santriList = JSON.parse(JSON.stringify(DEFAULT_APP_STATE.santriList));
@@ -1251,15 +1324,16 @@
 
                 if (santri) {
                     tasks.push(
-                        dbFirestore.collection('erapor_santri').doc(santri.id).set(JSON.parse(JSON.stringify(santri)))
+                        dbFirestore.collection('erapor_santri').doc(santri.id).set(JSON.parse(JSON.stringify(santri)), { merge: true })
                     );
                 }
                 tasks.push(
                     dbFirestore.collection('erapor_meta').doc('school_config').set({
                         school: JSON.parse(JSON.stringify(appState.school)),
+                        units: JSON.parse(JSON.stringify(appState.units)),
                         teachers: JSON.parse(JSON.stringify(appState.teachers)),
                         updatedAt: Date.now()
-                    })
+                    }, { merge: true })
                 );
 
                 Promise.all(tasks)
@@ -1328,6 +1402,12 @@
                     const meta = docSnap.data();
                     isRemoteSyncing = true;
                     if (meta.school) appState.school = { ...appState.school, ...meta.school };
+                    if (meta.units) {
+                        appState.units = {
+                            "SMP IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"], ...(meta.units["SMP IT Al Firdaus"] || {}) },
+                            "SMA IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"], ...(meta.units["SMA IT Al Firdaus"] || {}) }
+                        };
+                    }
                     if (Array.isArray(meta.teachers) && meta.teachers.length > 0) appState.teachers = meta.teachers;
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                     renderAll();
@@ -1363,9 +1443,10 @@
                 }
                 await dbFirestore.collection('erapor_meta').doc('school_config').set({
                     school: JSON.parse(JSON.stringify(appState.school)),
+                    units: JSON.parse(JSON.stringify(appState.units)),
                     teachers: JSON.parse(JSON.stringify(appState.teachers)),
                     updatedAt: Date.now()
-                });
+                }, { merge: true });
                 cloudPermissionError = false;
                 setCloudBadge('online');
                 if (!silent) showToast(`Berhasil menyinkronkan ${appState.santriList.length} santri & ${appState.archives.length} arsip ke Cloud!`);
@@ -1564,8 +1645,13 @@ service cloud.firestore {
 
             const p2 = `Selama 3 bulan di semester ${semName}, ananda telah menyetorkan hafalan sebanyak ${lembarSetorStr} lembar dari target hafalan ${targetSemStr} lembar dengan kualitas hafalan ${predikatKualitas} (Tajwid ${c.avgTajwid}, Makhraj ${c.avgMakhraj}, Kelancaran ${c.avgKelancaran}).`;
 
-            // Paragraf 3: Kesimpulan Akumulasi Hafalan di Sekolah
-            const sekolahName = appState.school.name.replace("SMP ISLAM TERPADU", "SMP IT").replace("SMP Islam Terpadu", "SMP IT");
+            // Paragraf 3: Kesimpulan Akumulasi Hafalan di Sekolah (Sesuai Jenjang SMP IT / SMA IT)
+            const unitCfg = getUnitConfig(s.jenjang);
+            const sekolahName = unitCfg.name
+                .replace("SMP ISLAM TERPADU", "SMP IT")
+                .replace("SMA ISLAM TERPADU", "SMA IT")
+                .replace("SMP Islam Terpadu", "SMP IT")
+                .replace("SMA Islam Terpadu", "SMA IT");
             const akumulasiText = s.akumulasiJuzText || "1 Juz 0,5 lembar (Juz 29,28)";
             const targetSekolah = s.targetSekolahText || "3 juz";
             const p3 = `Selama di ${sekolahName} Ananda telah menyetorkan hafalan sebanyak ${akumulasiText}. Adapun target hafalan di ${sekolahName} adalah menyetorkan hafalan sebanyak ${targetSekolah}.`;
@@ -1577,11 +1663,14 @@ service cloud.firestore {
         // 8. RENDER FORM INPUT & INTERAKSI REAL-TIME
         // =========================================================================
         function renderAll() {
-            document.getElementById('nav-school-name').textContent = appState.school.name;
+            const activeS = getActiveSantri();
+            const activeUnit = getUnitConfig(activeS?.jenjang);
+            document.getElementById('nav-school-name').textContent = "SMP IT & SMA IT AL FIRDAUS";
             const navLogo = document.getElementById('nav-school-logo');
-            if (navLogo && appState.school.logoLeft) navLogo.src = appState.school.logoLeft;
+            if (navLogo && activeUnit.logoLeft) navLogo.src = activeUnit.logoLeft;
 
             renderTeacherDropdown();
+            renderSessionSelector();
             renderSantriDropdowns();
             renderInputWorkspace();
             renderSantriTable();
@@ -1594,8 +1683,14 @@ service cloud.firestore {
             const sel = document.getElementById('active-teacher-select');
             if (!sel) return;
             sel.innerHTML = appState.teachers.map(t =>
-                `<option value="${t.id}" ${t.id === appState.activeTeacherId ? 'selected' : ''}>${t.name}</option>`
+                `<option value="${t.id}" ${t.id === appState.activeTeacherId ? 'selected' : ''} class="text-slate-900">${t.name}</option>`
             ).join('');
+        }
+
+        function renderSessionSelector() {
+            const sel = document.getElementById('active-session-select');
+            if (sel) sel.value = appState.activeSession || "sekolah";
+            updateSessionHighlightUI();
         }
 
         function changeActiveTeacher(teacherId) {
@@ -1604,15 +1699,73 @@ service cloud.firestore {
             showToast("Guru aktif diganti.");
         }
 
+        function changeActiveSession(sessionVal) {
+            appState.activeSession = sessionVal;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            updateSessionHighlightUI();
+            showToast(`Mode sesi diubah ke: Halaqah ${sessionVal === 'pondok' ? 'Pondok' : 'Sekolah'}`);
+        }
+
+        function updateSessionHighlightUI() {
+            const isPondok = (appState.activeSession === 'pondok');
+            const cardSch = document.getElementById('card-absensi-sekolah');
+            const cardPnd = document.getElementById('card-absensi-pondok');
+            if (cardSch && cardPnd) {
+                if (isPondok) {
+                    cardPnd.className = "p-3.5 rounded-xl bg-amber-50/80 border-2 border-amber-400 space-y-2.5 shadow-xs transition-all";
+                    cardSch.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 opacity-80 transition-all";
+                } else {
+                    cardSch.className = "p-3.5 rounded-xl bg-emerald-50/80 border-2 border-emerald-400 space-y-2.5 shadow-xs transition-all";
+                    cardPnd.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 opacity-80 transition-all";
+                }
+            }
+        }
+
+        function applyActiveTeacherToSantri() {
+            const s = getActiveSantri();
+            const teacher = appState.teachers.find(t => t.id === appState.activeTeacherId);
+            if (!s || !teacher) return;
+            const isPondok = (appState.activeSession === 'pondok');
+            if (isPondok) {
+                s.guruPondokName = teacher.name;
+            } else {
+                s.guruSekolahName = teacher.name;
+            }
+            stampSantriEditor(s);
+            renderInputWorkspace();
+            renderRaporPreview();
+            saveState(true, s);
+            showToast(`Nama ${teacher.name} diterapkan sebagai Guru Halaqah ${isPondok ? 'Pondok' : 'Sekolah'}!`);
+        }
+
+        function filterInputSantriDropdown() {
+            const jenjangFilter = document.getElementById('input-jenjang-filter')?.value || "ALL";
+            const filtered = appState.santriList.filter(s => jenjangFilter === "ALL" || s.jenjang === jenjangFilter);
+            if (filtered.length > 0 && !filtered.some(s => s.id === appState.activeSantriId)) {
+                selectSantri(filtered[0].id);
+            } else {
+                renderSantriDropdowns();
+            }
+        }
+
         function renderSantriDropdowns() {
-            const optionsHTML = appState.santriList.map((s, idx) =>
-                `<option value="${s.id}" ${s.id === appState.activeSantriId ? 'selected' : ''}>${idx + 1}. ${s.nama} (${s.kelas})</option>`
-            ).join('');
+            const jenjangFilter = document.getElementById('input-jenjang-filter')?.value || "ALL";
+            const filteredInputList = appState.santriList.filter(s => jenjangFilter === "ALL" || s.jenjang === jenjangFilter);
+
+            const inputOptionsHTML = (filteredInputList.length > 0 ? filteredInputList : appState.santriList).map((s, idx) => {
+                const tag = (s.jenjang || "").includes("SMA") ? "SMA" : "SMP";
+                return `<option value="${s.id}" ${s.id === appState.activeSantriId ? 'selected' : ''}>${idx + 1}. [${tag}] ${s.nama} (${s.kelas})</option>`;
+            }).join('');
+
+            const allOptionsHTML = appState.santriList.map((s, idx) => {
+                const tag = (s.jenjang || "").includes("SMA") ? "SMA" : "SMP";
+                return `<option value="${s.id}" ${s.id === appState.activeSantriId ? 'selected' : ''}>${idx + 1}. [${tag}] ${s.nama} (${s.kelas})</option>`;
+            }).join('');
 
             const s1 = document.getElementById('active-santri-select');
             const s2 = document.getElementById('preview-santri-select');
-            if (s1) s1.innerHTML = optionsHTML;
-            if (s2) s2.innerHTML = optionsHTML;
+            if (s1) s1.innerHTML = inputOptionsHTML;
+            if (s2) s2.innerHTML = allOptionsHTML;
         }
 
         function selectSantri(santriId) {
@@ -1627,6 +1780,7 @@ service cloud.firestore {
             const s = getActiveSantri();
             if (!s) return;
 
+            document.getElementById('inp-jenjang').value = s.jenjang || "SMP IT Al Firdaus";
             document.getElementById('inp-nama').value = s.nama || "";
             document.getElementById('inp-nis').value = s.nis || "";
             document.getElementById('inp-nisn').value = s.nisn || "";
@@ -1813,7 +1967,10 @@ service cloud.firestore {
             }
             refreshLiveCalculationAndDesc();
             saveState(true, s);
-            if (field === 'nama' || field === 'kelas') renderSantriDropdowns();
+            if (field === 'nama' || field === 'kelas' || field === 'jenjang') {
+                renderSantriDropdowns();
+                renderRaporPreview();
+            }
         }
 
         function updateOverrideKuantitas(val) {
@@ -1927,7 +2084,7 @@ service cloud.firestore {
         // =========================================================================
         function buildRaporHTML(s, schoolOverride = null) {
             ensureSantriStructure(s);
-            const sch = schoolOverride || appState.school;
+            const sch = schoolOverride || getUnitConfig(s.jenjang);
             const c = calculateSantriScores(s);
             const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
 
@@ -2171,7 +2328,7 @@ service cloud.firestore {
                         <tr>
                             <td style="width:34%; vertical-align:top; text-align:left;">
                                 <div style="height:14px;">&nbsp;</div>
-                                <div>Kepala ${sch.name.replace("SMP ISLAM TERPADU", "SMP IT")}</div>
+                                <div>Kepala ${sch.name.replace("SMP ISLAM TERPADU", "SMP IT").replace("SMA ISLAM TERPADU", "SMA IT")}</div>
                                 <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${sch.kepsekName}</div>
                                 <div>${sch.kepsekNik || ""}</div>
@@ -2244,7 +2401,7 @@ service cloud.firestore {
 
         function exportSingleExcel(customSantri = null, customSchool = null) {
             const s = customSantri || getActiveSantri();
-            const sch = customSchool || appState.school;
+            const sch = customSchool || getUnitConfig(s?.jenjang);
             if (!s) return;
             const c = calculateSantriScores(s);
             const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
@@ -2416,22 +2573,28 @@ service cloud.firestore {
                 uniqueClasses.map(cls => `<option value="${cls}" ${cls === currentClassVal ? 'selected' : ''}>${cls}</option>`).join('');
 
             const query = (document.getElementById('santri-search-input')?.value || "").toLowerCase();
+            const selectedJenjang = document.getElementById('santri-jenjang-filter')?.value || "ALL";
             const selectedClass = classFilter.value;
 
             const filtered = appState.santriList.filter(s => {
                 const matchText = s.nama.toLowerCase().includes(query) || s.nis.toLowerCase().includes(query) || s.nisn.toLowerCase().includes(query);
+                const matchJenjang = selectedJenjang === "ALL" || s.jenjang === selectedJenjang;
                 const matchClass = selectedClass === "ALL" || s.kelas === selectedClass;
-                return matchText && matchClass;
+                return matchText && matchJenjang && matchClass;
             });
 
             tbody.innerHTML = filtered.map((s, idx) => {
                 const c = calculateSantriScores(s);
+                const isSMA = (s.jenjang || "").includes("SMA");
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-3 text-center font-semibold text-slate-500">${idx + 1}</td>
                         <td class="p-3 font-bold text-slate-800">${s.nama}</td>
                         <td class="p-3 text-xs text-slate-600">${s.nis} / ${s.nisn}</td>
-                        <td class="p-3 text-xs font-semibold text-blue-700">${s.kelas}</td>
+                        <td class="p-3 text-xs">
+                            <span class="inline-block px-2 py-0.5 rounded-md font-bold text-[10px] mb-0.5 ${isSMA ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${s.jenjang || 'SMP IT Al Firdaus'}</span>
+                            <div class="font-semibold text-blue-700">${s.kelas}</div>
+                        </td>
                         <td class="p-3 text-center font-bold">${c.mutuTahsin} (${c.nilaiTahsin})</td>
                         <td class="p-3 text-center text-xs">${c.jumlahLembar} / ${c.targetLembar} lbr (${c.persentaseCapaian}%)</td>
                         <td class="p-3 text-center font-bold text-emerald-700">${c.nilaiTahfizh}</td>
@@ -2484,9 +2647,18 @@ service cloud.firestore {
                             <input type="text" id="modal-santri-nisn" placeholder="0171827815" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
-                        <input type="text" id="modal-santri-kelas" value="${sample.kelas || 'VIII Sultan Hasanuddin'}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenjang Sekolah</label>
+                            <select id="modal-santri-jenjang" class="w-full rounded-xl border border-emerald-300 px-3 py-2 text-sm font-bold bg-emerald-50">
+                                <option value="SMP IT Al Firdaus" ${(sample.jenjang || '').includes('SMP') ? 'selected' : ''}>SMP IT Al Firdaus</option>
+                                <option value="SMA IT Al Firdaus" ${(sample.jenjang || '').includes('SMA') ? 'selected' : ''}>SMA IT Al Firdaus</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
+                            <input type="text" id="modal-santri-kelas" value="${sample.kelas || 'VIII Sultan Hasanuddin'}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                        </div>
                     </div>
                 </div>
                 `,
@@ -2500,11 +2672,13 @@ service cloud.firestore {
             if (!nama) return showToast("Nama santri wajib diisi!", "error");
             const nis = document.getElementById('modal-santri-nis').value.trim() || "-";
             const nisn = document.getElementById('modal-santri-nisn').value.trim() || "-";
+            const jenjang = document.getElementById('modal-santri-jenjang').value;
             const kelas = document.getElementById('modal-santri-kelas').value.trim() || "VIII";
             const sample = getActiveSantri() || DEFAULT_APP_STATE.santriList[0];
 
             const newSantri = ensureSantriStructure({
                 id: "santri_" + Date.now(),
+                jenjang,
                 nama,
                 nis,
                 nisn,
@@ -2845,7 +3019,8 @@ service cloud.firestore {
         // 13. PENGATURAN SEKOLAH, GURU & BACKUP JSON (TAB 5)
         // =========================================================================
         function renderSettingsFields() {
-            const sch = appState.school;
+            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
+            const sch = getUnitConfig(unitKey);
             document.getElementById('set-school-name').value = sch.name || "";
             document.getElementById('set-school-address').value = sch.address || "";
             document.getElementById('set-report-title').value = sch.reportTitle || "";
@@ -2875,43 +3050,56 @@ service cloud.firestore {
         }
 
         function saveSchoolSettings() {
-            appState.school.name = document.getElementById('set-school-name').value.trim();
-            appState.school.address = document.getElementById('set-school-address').value.trim();
-            appState.school.reportTitle = document.getElementById('set-report-title').value.trim();
-            appState.school.reportDate = document.getElementById('set-report-date').value.trim();
-            appState.school.kuantitasFormula = document.getElementById('set-kuantitas-formula').value;
-            appState.school.kepsekName = document.getElementById('set-kepsek-name').value.trim();
-            appState.school.kepsekNik = document.getElementById('set-kepsek-nik').value.trim();
-            appState.school.guruPondokName = document.getElementById('set-pondok-name').value.trim();
-            appState.school.guruPondokNik = document.getElementById('set-pondok-nik').value.trim();
-            appState.school.guruSekolahName = document.getElementById('set-sekolah-name').value.trim();
-            appState.school.guruSekolahNik = document.getElementById('set-sekolah-nik').value.trim();
+            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
+            const unitObj = getUnitConfig(unitKey);
+            unitObj.name = document.getElementById('set-school-name').value.trim();
+            unitObj.address = document.getElementById('set-school-address').value.trim();
+            unitObj.reportTitle = document.getElementById('set-report-title').value.trim();
+            unitObj.reportDate = document.getElementById('set-report-date').value.trim();
+            unitObj.kuantitasFormula = document.getElementById('set-kuantitas-formula').value;
+            unitObj.kepsekName = document.getElementById('set-kepsek-name').value.trim();
+            unitObj.kepsekNik = document.getElementById('set-kepsek-nik').value.trim();
+            unitObj.guruPondokName = document.getElementById('set-pondok-name').value.trim();
+            unitObj.guruPondokNik = document.getElementById('set-pondok-nik').value.trim();
+            unitObj.guruSekolahName = document.getElementById('set-sekolah-name').value.trim();
+            unitObj.guruSekolahNik = document.getElementById('set-sekolah-nik').value.trim();
+
+            appState.units[unitKey] = unitObj;
+            if (unitKey === "SMP IT Al Firdaus") appState.school = JSON.parse(JSON.stringify(unitObj));
 
             saveState(true);
             renderAll();
-            showToast("Pengaturan sekolah & 3 penandatangan berhasil disimpan!");
+            showToast(`Pengaturan unit ${unitKey} berhasil disimpan!`);
         }
 
         function uploadSchoolLogo(side, event) {
             const file = event.target.files[0];
             if (!file) return;
+            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
             const reader = new FileReader();
             reader.onload = e => {
-                if (side === 'left') appState.school.logoLeft = e.target.result;
-                else appState.school.logoRight = e.target.result;
+                const unitObj = getUnitConfig(unitKey);
+                if (side === 'left') unitObj.logoLeft = e.target.result;
+                else unitObj.logoRight = e.target.result;
+                appState.units[unitKey] = unitObj;
+                if (unitKey === "SMP IT Al Firdaus") appState.school = JSON.parse(JSON.stringify(unitObj));
                 saveState(true);
                 renderAll();
-                showToast("Logo berhasil diperbarui!");
+                showToast(`Logo ${unitKey} berhasil diperbarui!`);
             };
             reader.readAsDataURL(file);
         }
 
         function resetSchoolLogos() {
-            appState.school.logoLeft = DRIVE_LOGO_URL;
-            appState.school.logoRight = DRIVE_LOGO_URL;
+            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
+            const unitObj = getUnitConfig(unitKey);
+            unitObj.logoLeft = DRIVE_LOGO_URL;
+            unitObj.logoRight = DRIVE_LOGO_URL;
+            appState.units[unitKey] = unitObj;
+            if (unitKey === "SMP IT Al Firdaus") appState.school = JSON.parse(JSON.stringify(unitObj));
             saveState(true);
             renderAll();
-            showToast("Logo dikembalikan ke Google Drive!");
+            showToast(`Logo ${unitKey} dikembalikan ke Google Drive!`);
         }
 
         function openAddTeacherModal() {
@@ -2924,8 +3112,13 @@ service cloud.firestore {
                         <input type="text" id="modal-teacher-name" placeholder="Ustadz / Ustadzah..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Halaqah</label>
-                        <input type="text" id="modal-teacher-role" value="Guru Halaqah Sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Lingkup Halaqah</label>
+                        <select id="modal-teacher-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
+                            <option value="Multi-Halaqah (SMP IT, SMA IT & Pondok)">Multi-Halaqah (SMP IT, SMA IT & Pondok)</option>
+                            <option value="Guru Halaqah Sekolah (SMP IT)">Guru Halaqah Sekolah (SMP IT)</option>
+                            <option value="Guru Halaqah Sekolah (SMA IT)">Guru Halaqah Sekolah (SMA IT)</option>
+                            <option value="Guru Halaqah Pondok">Guru Halaqah Pondok</option>
+                        </select>
                     </div>
                 </div>
                 `,
