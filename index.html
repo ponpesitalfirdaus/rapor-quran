@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_">
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_">
 
-    <!-- Fonts: Inter & Times New Roman / Arial untuk Cetak Rapor -->
+    <!-- Fonts: Inter & Times New Roman untuk Cetak Rapor -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,13 +19,13 @@
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- SheetJS (XLSX) untuk Ekspor Excel -->
+    <!-- SheetJS (XLSX) untuk Ekspor & Impor Excel/CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <!-- html2pdf.js untuk Ekspor PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <!-- Firebase SDK v10 Compat (Stabil tanpa ESM conflict di file tunggal) -->
+    <!-- Firebase SDK v10 Compat (Stabil & Plug-and-Play) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -37,7 +37,7 @@
             color: #0f172a;
         }
 
-        /* Styling Khusus Lembar Rapor A4 Presisi Sesuai Contoh */
+        /* Styling Khusus Lembar Rapor A4 Presisi */
         .rapor-sheet {
             width: 210mm;
             min-height: 296mm;
@@ -144,19 +144,19 @@
                     <i class="fa-solid fa-box-archive"></i> Arsip Semester
                 </button>
                 <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
-                    <i class="fa-solid fa-cloud"></i> Cloud & Pengaturan
+                    <i class="fa-solid fa-gear"></i> Pengaturan
                 </button>
             </nav>
 
             <!-- Status Cloud & Guru Aktif -->
             <div class="flex items-center gap-2">
-                <button onclick="switchTab('settings')" id="cloud-status-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-600/50 text-emerald-200 hover:bg-emerald-900 transition" title="Klik untuk kelola Firebase Cloud">
+                <button onclick="handleCloudStatusClick()" id="cloud-status-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-600/50 text-emerald-200 hover:bg-emerald-900 transition" title="Status Sinkronisasi Cloud Firebase">
                     <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="cloud-status-text">Mode Lokal</span>
+                    <span id="cloud-status-text">Menghubungkan...</span>
                 </button>
                 <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-xl border border-white/15">
                     <i class="fa-solid fa-chalkboard-user text-amber-300 text-xs"></i>
-                    <select id="active-teacher-select" onchange="changeActiveTeacher(this.value)" class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer max-w-[140px] truncate"></select>
+                    <select id="active-teacher-select" onchange="changeActiveTeacher(this.value)" class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer max-w-[145px] truncate"></select>
                 </div>
             </div>
         </div>
@@ -442,7 +442,7 @@
         <!-- ================================================================= -->
         <!-- TAB 2: PRATINJAU & CETAK RAPOR (PDF / EXCEL / PRINT)              -->
         <!-- ================================================================= -->
-        <section id="tab-preview" class="space-y-4">
+        <section id="tab-preview" class="hidden space-y-4">
             <!-- Toolbar Aksi Cetak & Ekspor -->
             <div class="no-print bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 flex-wrap">
@@ -480,12 +480,16 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="font-bold text-base sm:text-lg text-slate-800">Daftar Santri & Rekapitulasi Nilai</h2>
-                        <p class="text-xs text-slate-500">Kelola banyak santri lintas kelas, pantau progres input guru, dan ekspor leger nilai ke Excel.</p>
+                        <p class="text-xs text-slate-500">Kelola banyak santri lintas kelas, impor massal dari Excel/CSV, dan ekspor leger nilai.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="openAddSantriModal()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                             <i class="fa-solid fa-user-plus"></i> Tambah Santri Baru
                         </button>
+                        <label class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-file-import"></i> Impor Santri (Excel/CSV)
+                            <input type="file" accept=".xlsx,.xls,.csv" onchange="importSantriExcel(event)" class="hidden">
+                        </label>
                         <button onclick="exportRekapAllExcel()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                             <i class="fa-solid fa-file-excel"></i> Unduh Rekap Semua (.xlsx)
                         </button>
@@ -535,7 +539,7 @@
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider">Penyimpanan Permanen Cloud & Lokal</span>
                     <h2 class="text-lg sm:text-xl font-bold">Arsip Rapor Semester & Tahun Pelajaran</h2>
                     <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
-                        Simpan salinan utuh rapor seluruh santri sebelum berganti semester. Setiap arsip dapat dibuka kembali, dicetak ulang ke PDF, atau diunduh ke Excel kapan saja.
+                        Simpan salinan utuh rapor seluruh santri sebelum berganti semester. Setiap arsip tersimpan permanen di Firebase Cloud dan dapat dicetak ulang ke PDF atau Excel kapan saja.
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2.5 shrink-0">
@@ -614,79 +618,12 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- TAB 5: CLOUD FIREBASE, PENGATURAN SEKOLAH & PENANDATANGAN         -->
+        <!-- TAB 5: PENGATURAN SEKOLAH, 3 PENANDATANGAN & SINKRONISASI         -->
         <!-- ================================================================= -->
         <section id="tab-settings" class="no-print hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-                <!-- 1. Integrasi Firebase Cloud Real-Time -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-fire text-amber-500"></i> Firebase Cloud Real-Time (Multi-Guru)
-                        </h3>
-                        <span id="settings-cloud-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Mode Lokal</span>
-                    </div>
-
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
-                        <p class="text-xs text-blue-900 leading-relaxed">
-                            Tempelkan <code>firebaseConfig</code> dari Firebase Console (bisa langsung paste seluruh blok <code>const firebaseConfig = { ... };</code>). Setelah terhubung, semua guru yang membuka link akan sinkron otomatis!
-                        </p>
-                        <textarea id="firebase-config-textarea" rows="5" placeholder='const firebaseConfig = {
-  apiKey: "AIzaSy...",
-  authDomain: "nama-project.firebaseapp.com",
-  projectId: "nama-project",
-  storageBucket: "nama-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
-};' class="w-full rounded-xl border border-blue-300 p-2.5 text-xs font-mono bg-white focus:ring-2 focus:ring-blue-500"></textarea>
-
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="connectFirebaseFromInput()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-plug-circle-check"></i> Hubungkan Cloud
-                            </button>
-                            <button onclick="pushAllLocalToCloud()" id="btn-sync-push-all" class="hidden px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-cloud-arrow-up"></i> Unggah Semua Data Lokal ke Cloud
-                            </button>
-                            <button onclick="disconnectFirebase()" class="px-3 py-2 rounded-xl bg-white border border-blue-300 text-blue-800 text-xs font-semibold hover:bg-blue-100 transition">
-                                Putuskan
-                            </button>
-                        </div>
-
-                        <!-- Magic Invite Link -->
-                        <div id="invite-link-section" class="hidden pt-3 border-t border-blue-200 space-y-2">
-                            <label class="block text-xs font-bold text-emerald-900">
-                                <i class="fa-solid fa-share-nodes mr-1"></i> Tautan Undangan Guru (1-Klik Terhubung Otomatis):
-                            </label>
-                            <div class="flex gap-2">
-                                <input type="text" id="invite-link-input" readonly class="flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-700">
-                                <button onclick="copyInviteLink()" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0">
-                                    Salin Link
-                                </button>
-                            </div>
-                            <p class="text-[11px] text-blue-800">Bagikan link ini ke grup WhatsApp guru. Guru lain langsung otomatis terhubung ke database sekolah saat membukanya.</p>
-                        </div>
-                    </div>
-
-                    <!-- Backup & Merge JSON -->
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
-                        <h4 class="font-bold text-xs text-amber-950"><i class="fa-solid fa-database mr-1"></i> Cadangan & Gabung File JSON</h4>
-                        <div class="flex flex-wrap gap-2 pt-1">
-                            <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
-                                <i class="fa-solid fa-download mr-1"></i> Unduh Backup JSON
-                            </button>
-                            <label class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
-                                <i class="fa-solid fa-code-merge mr-1"></i> Gabung (Merge) JSON
-                                <input type="file" accept=".json" onchange="mergeBackupJSON(event)" class="hidden">
-                            </label>
-                            <button onclick="resetSampleData()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">
-                                Muat Data Contoh
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Pengaturan Kop Surat & 3 Penandatangan Rapor -->
+                <!-- 1. Pengaturan Kop Surat & 3 Penandatangan Rapor -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                     <h3 class="font-bold text-base text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
                         <i class="fa-solid fa-school text-emerald-700"></i> Kop Sekolah & 3 Penandatangan Rapor
@@ -778,30 +715,60 @@
                     </div>
                 </div>
 
-                <!-- 3. Daftar Tim Guru Kolaborator -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-users-gear text-blue-700"></i> Tim Guru Pengisi Nilai
-                        </h3>
-                        <button onclick="openAddTeacherModal()" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">
-                            <i class="fa-solid fa-plus mr-1"></i> Tambah Guru
-                        </button>
+                <!-- 2. Status Firebase Cloud & Tim Guru Kolaborator -->
+                <div class="space-y-5">
+                    <!-- Status Cloud Tertanam Otomatis -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-bolt text-emerald-600"></i> Sinkronisasi Cloud (rapor-quran)
+                            </h3>
+                            <span id="settings-cloud-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Otomatis Terhubung</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Database Firebase <b>rapor-quran</b> sudah tertanam otomatis di dalam aplikasi. Semua guru yang membuka link GitHub Pages akan langsung terhubung dan dapat menginput nilai bersama secara <i>real-time</i> tanpa perlu memasukkan kode konfigurasi lagi.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="pushAllLocalToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Sinkronkan Semua Data ke Cloud
+                            </button>
+                            <button onclick="showFirestoreRuleModal()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved"></i> Cek Aturan Firestore
+                            </button>
+                        </div>
                     </div>
-                    <div id="teacher-list-box" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
-                </div>
 
-                <!-- 4. Panduan Deploy GitHub Pages & Setup Firebase -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                    <h3 class="font-bold text-base text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i class="fa-brands fa-github text-slate-900"></i> Panduan Deploy ke GitHub Pages & Firebase
-                    </h3>
-                    <ol class="list-decimal list-inside text-xs text-slate-600 space-y-2 leading-relaxed">
-                        <li>Buka <b>console.firebase.google.com</b> &rarr; Buat Project baru &rarr; Aktifkan <b>Authentication (Anonymous)</b> dan <b>Cloud Firestore Database</b> (pilih mode <i>Test Mode</i>).</li>
-                        <li>Buka <b>Project Settings &rarr; Your apps (Web)</b>, salin kode <code>firebaseConfig</code> lalu tempelkan pada form di atas dan klik <b>Hubungkan Cloud</b>.</li>
-                        <li>Unggah file <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold text-emerald-700">index.html</code> ini ke repository GitHub Anda, lalu aktifkan <b>Settings &rarr; Pages</b> (Branch: <code>main</code>).</li>
-                        <li>Buka URL GitHub Pages Anda, lalu salin <b>Tautan Undangan Guru</b> dari panel Cloud untuk dibagikan kepada seluruh guru pengampu.</li>
-                    </ol>
+                    <!-- Daftar Tim Guru Kolaborator -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-users-gear text-blue-700"></i> Tim Guru Pengisi Nilai
+                            </h3>
+                            <button onclick="openAddTeacherModal()" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Guru
+                            </button>
+                        </div>
+                        <div id="teacher-list-box" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+                    </div>
+
+                    <!-- Cadangan & Gabung JSON -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-database text-amber-600"></i> Cadangan Offline & Gabung File JSON
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+                                <i class="fa-solid fa-download mr-1"></i> Unduh Backup JSON
+                            </button>
+                            <label class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
+                                <i class="fa-solid fa-code-merge mr-1"></i> Gabung (Merge) JSON
+                                <input type="file" accept=".json" onchange="mergeBackupJSON(event)" class="hidden">
+                            </label>
+                            <button onclick="resetSampleData()" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-200">
+                                Muat Data Contoh
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -812,7 +779,7 @@
     <!-- Datalist 114 Surat Al-Qur'an -->
     <datalist id="quran-surah-datalist"></datalist>
 
-    <!-- Custom Modal Dialog (Pengganti alert/confirm) -->
+    <!-- Custom Modal Dialog -->
     <div id="app-modal-backdrop" class="no-print hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
             <h3 id="app-modal-title" class="font-bold text-base text-slate-900">Judul Modal</h3>
@@ -829,7 +796,19 @@
 
     <script>
         // =========================================================================
-        // 1. DATABASE 114 SURAT AL-QUR'AN (AUTOCOMPLETE NOMOR SURAT & JUZ)
+        // 1. KONFIGURASI FIREBASE TERTANAM PERMANEN (PROJECT: rapor-quran)
+        // =========================================================================
+        const EMBEDDED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCu_MJa0wfP-5LyqexAMF88ky0iqxPB1EE",
+            authDomain: "rapor-quran.firebaseapp.com",
+            projectId: "rapor-quran",
+            storageBucket: "rapor-quran.firebasestorage.app",
+            messagingSenderId: "1057345933777",
+            appId: "1:1057345933777:web:1d18b72a508ae1200c10f0"
+        };
+
+        // =========================================================================
+        // 2. DATABASE 114 SURAT AL-QUR'AN (AUTOCOMPLETE NOMOR SURAT & JUZ)
         // =========================================================================
         const QURAN_SURAHS = [
             { no: 1, name: "Al-Fatihah", juz: "1" }, { no: 2, name: "Al-Baqarah", juz: "1-3" },
@@ -893,10 +872,9 @@
         ];
 
         // =========================================================================
-        // 2. KONSTANTA & DATA AWAL APLIKASI
+        // 3. KONSTANTA & DATA AWAL APLIKASI
         // =========================================================================
-        const STORAGE_KEY = 'erapor_fitrah_insani_db_v4';
-        const FB_CFG_KEY = 'erapor_fitrah_insani_fb_v4';
+        const STORAGE_KEY = 'erapor_fitrah_insani_db_v5';
         const DRIVE_LOGO_ID = '1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_';
         const DRIVE_LOGO_URL = `https://lh3.googleusercontent.com/d/${DRIVE_LOGO_ID}`;
 
@@ -981,19 +959,19 @@
         let appState = null;
         let dbFirestore = null;
         let isCloudActive = false;
-        let cloudListeners = [];
+        let cloudPermissionError = false;
         let isRemoteSyncing = false;
         let selectedArchiveId = null;
         let selectedArchiveSantriId = null;
 
         // =========================================================================
-        // 3. INISIALISASI APLIKASI & PENYIMPANAN (LOCAL + FIREBASE COMPAT)
+        // 4. INISIALISASI APLIKASI & AUTO-CONNECT FIREBASE
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             populateSurahDatalist();
             loadLocalState();
             renderAll();
-            checkAutoConnectFirebase();
+            initEmbeddedFirebase();
         });
 
         function populateSurahDatalist() {
@@ -1057,19 +1035,189 @@
                 );
 
                 Promise.all(tasks)
-                    .then(() => setCloudBadge('online'))
+                    .then(() => {
+                        cloudPermissionError = false;
+                        setCloudBadge('online');
+                    })
                     .catch(err => {
                         console.error("Firestore sync error:", err);
-                        showToast("Gagal sinkron Cloud: " + err.message, "error");
+                        if (err.code === 'permission-denied') {
+                            cloudPermissionError = true;
+                            setCloudBadge('perm_error');
+                        }
                     });
             }
         }
 
         // =========================================================================
-        // 4. KALKULASI NILAI & DESKRIPSI KESIMPULAN OTOMATIS
+        // 5. KONEKSI FIREBASE OTOMATIS & REAL-TIME LISTENERS
+        // =========================================================================
+        function initEmbeddedFirebase() {
+            try {
+                if (!firebase.apps || firebase.apps.length === 0) {
+                    firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
+                }
+                // Coba login anonim di latar belakang (opsional jika rules membutuhkan auth)
+                firebase.auth().signInAnonymously().catch(() => {});
+
+                dbFirestore = firebase.firestore();
+                isCloudActive = true;
+                setCloudBadge('online');
+
+                // Listener 1: Data Santri Real-Time
+                dbFirestore.collection('erapor_santri').onSnapshot(snapshot => {
+                    cloudPermissionError = false;
+                    setCloudBadge('online');
+                    if (snapshot.empty) {
+                        // Jika database cloud masih kosong pertama kali, unggah data awal
+                        pushAllLocalToCloud(true);
+                        return;
+                    }
+                    isRemoteSyncing = true;
+                    snapshot.docChanges().forEach(change => {
+                        const data = change.doc.data();
+                        if (change.type === 'removed') {
+                            appState.santriList = appState.santriList.filter(x => x.id !== data.id);
+                        } else {
+                            const idx = appState.santriList.findIndex(x => x.id === data.id);
+                            if (idx === -1) appState.santriList.push(data);
+                            else appState.santriList[idx] = data;
+                        }
+                    });
+                    if (!appState.santriList.some(x => x.id === appState.activeSantriId) && appState.santriList.length > 0) {
+                        appState.activeSantriId = appState.santriList[0].id;
+                    }
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    renderAll();
+                    isRemoteSyncing = false;
+                }, err => {
+                    console.warn("Firestore santri listener:", err.code, err.message);
+                    if (err.code === 'permission-denied') {
+                        cloudPermissionError = true;
+                        setCloudBadge('perm_error');
+                    }
+                });
+
+                // Listener 2: Pengaturan Sekolah & Guru
+                dbFirestore.collection('erapor_meta').doc('school_config').onSnapshot(docSnap => {
+                    if (!docSnap.exists) return;
+                    const meta = docSnap.data();
+                    isRemoteSyncing = true;
+                    if (meta.school) appState.school = { ...appState.school, ...meta.school };
+                    if (Array.isArray(meta.teachers) && meta.teachers.length > 0) appState.teachers = meta.teachers;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    renderAll();
+                    isRemoteSyncing = false;
+                }, () => {});
+
+                // Listener 3: Arsip Semester
+                dbFirestore.collection('erapor_archives').onSnapshot(snapshot => {
+                    isRemoteSyncing = true;
+                    const list = [];
+                    snapshot.forEach(doc => list.push(doc.data()));
+                    list.sort((a, b) => (b.archivedAt || 0) - (a.archivedAt || 0));
+                    appState.archives = list;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    renderArchiveCards();
+                    isRemoteSyncing = false;
+                }, () => {});
+
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                setCloudBadge('offline');
+            }
+        }
+
+        async function pushAllLocalToCloud(silent = false) {
+            if (!isCloudActive || !dbFirestore) return;
+            setCloudBadge('saving');
+            try {
+                for (const s of appState.santriList) {
+                    await dbFirestore.collection('erapor_santri').doc(s.id).set(JSON.parse(JSON.stringify(s)));
+                }
+                for (const arc of (appState.archives || [])) {
+                    await dbFirestore.collection('erapor_archives').doc(arc.id).set(JSON.parse(JSON.stringify(arc)));
+                }
+                await dbFirestore.collection('erapor_meta').doc('school_config').set({
+                    school: JSON.parse(JSON.stringify(appState.school)),
+                    teachers: JSON.parse(JSON.stringify(appState.teachers)),
+                    updatedAt: Date.now()
+                });
+                cloudPermissionError = false;
+                setCloudBadge('online');
+                if (!silent) showToast(`Berhasil menyinkronkan ${appState.santriList.length} santri & ${appState.archives.length} arsip ke Cloud!`);
+            } catch (err) {
+                if (err.code === 'permission-denied') {
+                    cloudPermissionError = true;
+                    setCloudBadge('perm_error');
+                    if (!silent) showFirestoreRuleModal();
+                } else if (!silent) {
+                    showToast("Gagal sinkron: " + err.message, "error");
+                }
+            }
+        }
+
+        function setCloudBadge(status) {
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            const badge = document.getElementById('settings-cloud-badge');
+
+            if (status === 'online') {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+                text.textContent = "Cloud Online";
+                if (badge) {
+                    badge.textContent = "Cloud Online (rapor-quran)";
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                }
+            } else if (status === 'saving') {
+                dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-ping";
+                text.textContent = "Menyimpan...";
+            } else if (status === 'perm_error') {
+                dot.className = "w-2 h-2 rounded-full bg-rose-500 animate-ping";
+                text.textContent = "Buka Izin Firestore";
+                if (badge) {
+                    badge.textContent = "Perlu Buka Rules Firestore";
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+                }
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                text.textContent = "Mode Lokal";
+            }
+        }
+
+        function handleCloudStatusClick() {
+            if (cloudPermissionError) {
+                showFirestoreRuleModal();
+            } else {
+                switchTab('settings');
+            }
+        }
+
+        function showFirestoreRuleModal() {
+            openModal(
+                "Buka Izin Database Firestore (1 Langkah)",
+                `
+                <div class="space-y-2.5 text-xs">
+                    <p>Database <b>rapor-quran</b> sudah terhubung, tetapi <b>Firestore Rules</b> di Firebase Console masih mengunci akses baca/tulis.</p>
+                    <p>Buka <b>Firebase Console &rarr; Firestore Database &rarr; Rules</b>, lalu ganti isinya dengan kode berikut dan klik <b>Publish</b>:</p>
+                    <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl font-mono text-[11px] overflow-x-auto select-all">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+                </div>
+                `,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Mengerti</button>`
+            );
+        }
+
+        // =========================================================================
+        // 6. KALKULASI NILAI & DESKRIPSI KESIMPULAN OTOMATIS
         // =========================================================================
         function calculateSantriScores(s) {
-            // 1. Tahsin
             const tahsinRows = (s.tahsin || []).map(row => {
                 const sum = Number(row.sumatif) || 0;
                 const pra = Number(row.praktik) || 0;
@@ -1080,7 +1228,6 @@
                 ? Math.round(tahsinRows.reduce((acc, r) => acc + r.akhir, 0) / tahsinRows.length)
                 : 0;
 
-            // 2. Tahfizh
             const tahfizhRows = (s.tahfizh || []).map(row => {
                 const tj = Number(row.tajwid) || 0;
                 const mk = Number(row.makhraj) || 0;
@@ -1094,14 +1241,12 @@
             const targetLembar = parseFloat(s.targetLembar) || 5;
             const persentaseCapaian = targetLembar > 0 ? Math.round((jumlahLembar / targetLembar) * 100) : 0;
 
-            // Rumus Nilai Kuantitas Hafalan
             let nilaiKuantitas = 0;
             if (s.overrideKuantitas !== null && s.overrideKuantitas !== "" && !isNaN(Number(s.overrideKuantitas))) {
                 nilaiKuantitas = Math.round(Number(s.overrideKuantitas));
             } else if (appState.school.kuantitasFormula === "linear") {
                 nilaiKuantitas = Math.min(100, Math.max(0, persentaseCapaian));
             } else {
-                // Skala KKM 75 (45% -> 80 sesuai contoh rapor)
                 if (jumlahLembar <= 0) {
                     nilaiKuantitas = 0;
                 } else if (persentaseCapaian >= 100) {
@@ -1111,17 +1256,14 @@
                 }
             }
 
-            // Nilai Kualitas Hafalan (Rata-rata nilai baris setoran)
             const nilaiKualitas = tahfizhRows.length > 0
                 ? Math.round(tahfizhRows.reduce((acc, r) => acc + r.nilai, 0) / tahfizhRows.length)
                 : 0;
 
-            // Rata-rata aspek Tajwid, Makhraj, Kelancaran untuk analisis deskripsi
             const avgTajwid = tahfizhRows.length > 0 ? Math.round(tahfizhRows.reduce((a, r) => a + (Number(r.tajwid) || 0), 0) / tahfizhRows.length) : 0;
             const avgMakhraj = tahfizhRows.length > 0 ? Math.round(tahfizhRows.reduce((a, r) => a + (Number(r.makhraj) || 0), 0) / tahfizhRows.length) : 0;
             const avgKelancaran = tahfizhRows.length > 0 ? Math.round(tahfizhRows.reduce((a, r) => a + (Number(r.kelancaran) || 0), 0) / tahfizhRows.length) : 0;
 
-            // Nilai Tahfizh & Nilai Akhir
             const nilaiTahfizh = (nilaiKuantitas > 0 || nilaiKualitas > 0)
                 ? Math.round((nilaiKuantitas + nilaiKualitas) / 2)
                 : 0;
@@ -1152,7 +1294,7 @@
         function generateAutoDescription(s) {
             const c = calculateSantriScores(s);
 
-            // Paragraf 1: Kesimpulan Materi Tahsin
+            // Paragraf 1: Kesimpulan Tahsin
             const materiList = (s.tahsin || []).map(t => t.materi.toLowerCase()).filter(Boolean);
             let materiText = "kaidah ilmu tajwid dasar";
             if (materiList.length === 1) {
@@ -1194,7 +1336,7 @@
         }
 
         // =========================================================================
-        // 5. RENDER FORM INPUT & INTERAKSI REAL-TIME
+        // 7. RENDER FORM INPUT & INTERAKSI REAL-TIME
         // =========================================================================
         function renderAll() {
             document.getElementById('nav-school-name').textContent = appState.school.name;
@@ -1513,7 +1655,7 @@
         }
 
         // =========================================================================
-        // 6. TEMPLATE CETAK RAPOR A4 PRESISI (SESUAI GAMBAR CONTOH + 3 TTD)
+        // 8. TEMPLATE CETAK RAPOR A4 PRESISI (SESUAI GAMBAR CONTOH + 3 TTD)
         // =========================================================================
         function buildRaporHTML(s, schoolOverride = null) {
             const sch = schoolOverride || appState.school;
@@ -1749,7 +1891,7 @@
         }
 
         // =========================================================================
-        // 7. EKSPOR PDF, PRINT & EXCEL (.XLSX)
+        // 9. EKSPOR PDF, PRINT & EXCEL (.XLSX) + IMPOR SANTRI EXCEL/CSV
         // =========================================================================
         function exportSinglePDF() {
             const s = getActiveSantri();
@@ -1875,15 +2017,82 @@
             showToast("File Rekap Excel (.xlsx) berhasil diunduh!");
         }
 
+        function importSantriExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws);
+                    if (!rows.length) return showToast("File Excel/CSV kosong!", "error");
+
+                    const sample = getActiveSantri() || DEFAULT_APP_STATE.santriList[0];
+                    let count = 0;
+
+                    rows.forEach((r, idx) => {
+                        const nama = r.Nama || r.nama || r["Nama Peserta Didik"] || r["NAMA"];
+                        if (!nama) return;
+                        const nis = String(r.NIS || r.nis || "-");
+                        const nisn = String(r.NISN || r.nisn || "-");
+                        const kelas = String(r.Kelas || r.kelas || sample.kelas || "VIII");
+
+                        const newSantri = {
+                            id: `santri_${Date.now()}_${idx}`,
+                            nama: String(nama).trim(),
+                            nis,
+                            nisn,
+                            kelas,
+                            semester: sample.semester || "Genap",
+                            tahunPelajaran: sample.tahunPelajaran || "2024/2025",
+                            tahsin: (sample.tahsin || DEFAULT_APP_STATE.santriList[0].tahsin).map((t, i) => ({
+                                id: `t_${Date.now()}_${idx}_${i}`,
+                                materi: t.materi,
+                                sumatif: 80,
+                                praktik: 80
+                            })),
+                            tahfizh: [],
+                            targetLembar: sample.targetLembar || 5,
+                            overrideKuantitas: null,
+                            targetDescSem: sample.targetDescSem || 2.5,
+                            akumulasiJuzText: "1 Juz (Juz 30)",
+                            targetSekolahText: sample.targetSekolahText || "3 juz",
+                            tasmiLabel: "TASMI' Juz 30",
+                            tasmiNilai: "-",
+                            sertifNilai: "-",
+                            guruPondokName: "",
+                            guruSekolahName: "",
+                            autoDesc: true,
+                            deskripsi: ["", "", ""],
+                            updatedBy: appState.teachers.find(t => t.id === appState.activeTeacherId)?.name || "Guru",
+                            updatedAt: Date.now()
+                        };
+                        newSantri.deskripsi = generateAutoDescription(newSantri);
+                        appState.santriList.push(newSantri);
+                        count++;
+                    });
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    if (isCloudActive) pushAllLocalToCloud(true);
+                    renderAll();
+                    showToast(`Berhasil mengimpor ${count} santri!`);
+                } catch (err) {
+                    showToast("Gagal impor file: " + err.message, "error");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
         // =========================================================================
-        // 8. MANAJEMEN SANTRI (TAB 3)
+        // 10. MANAJEMEN SANTRI (TAB 3)
         // =========================================================================
         function renderSantriTable() {
             const tbody = document.getElementById('santri-list-tbody');
             const classFilter = document.getElementById('santri-class-filter');
             if (!tbody || !classFilter) return;
 
-            // Populate dropdown kelas unik
             const currentClassVal = classFilter.value;
             const uniqueClasses = [...new Set(appState.santriList.map(s => s.kelas).filter(Boolean))];
             classFilter.innerHTML = `<option value="ALL">Semua Kelas (${appState.santriList.length})</option>` +
@@ -2046,7 +2255,7 @@
         }
 
         // =========================================================================
-        // 9. ARSIP SEMESTER & TRANSISI SEMESTER BARU (TAB 4)
+        // 11. ARSIP SEMESTER & TRANSISI SEMESTER BARU (TAB 4)
         // =========================================================================
         function openCreateArchiveModal() {
             const sample = appState.santriList[0] || { semester: "Genap", tahunPelajaran: "2024/2025" };
@@ -2154,7 +2363,7 @@
 
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             if (isCloudActive && dbFirestore) {
-                pushAllLocalToCloud();
+                pushAllLocalToCloud(true);
             }
 
             closeModal();
@@ -2318,232 +2527,8 @@
         }
 
         // =========================================================================
-        // 10. FIREBASE CLOUD REAL-TIME & PENGATURAN SEKOLAH (TAB 5)
+        // 12. PENGATURAN SEKOLAH, GURU & BACKUP JSON (TAB 5)
         // =========================================================================
-        function parseFirebaseConfig(rawInput) {
-            let text = rawInput.trim();
-            const start = text.indexOf('{');
-            const end = text.lastIndexOf('}');
-            if (start !== -1 && end !== -1 && end > start) {
-                text = text.slice(start, end + 1);
-            }
-            try {
-                return JSON.parse(text);
-            } catch (e) {
-                // Konversi key JS tanpa tanda kutip menjadi JSON valid
-                const fixedJson = text
-                    .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
-                    .replace(/'/g, '"')
-                    .replace(/,\s*}/g, '}');
-                return JSON.parse(fixedJson);
-            }
-        }
-
-        function checkAutoConnectFirebase() {
-            // 1. Cek hash URL (#config=...) dari Magic Invite Link
-            const hash = window.location.hash || "";
-            if (hash.startsWith("#config=")) {
-                try {
-                    const encoded = hash.replace("#config=", "");
-                    const decoded = decodeURIComponent(escape(atob(encoded)));
-                    JSON.parse(decoded);
-                    localStorage.setItem(FB_CFG_KEY, decoded);
-                    document.getElementById('firebase-config-textarea').value = decoded;
-                    history.replaceState(null, "", window.location.pathname + window.location.search);
-                    initFirebaseConnection(decoded, false);
-                    return;
-                } catch (e) {
-                    console.warn("Hash config invalid:", e);
-                }
-            }
-
-            // 2. Cek konfigurasi tersimpan di localStorage
-            const savedCfg = localStorage.getItem(FB_CFG_KEY);
-            if (savedCfg) {
-                document.getElementById('firebase-config-textarea').value = savedCfg;
-                initFirebaseConnection(savedCfg, true);
-            }
-        }
-
-        function connectFirebaseFromInput() {
-            const raw = document.getElementById('firebase-config-textarea').value.trim();
-            if (!raw) return showToast("Masukkan firebaseConfig terlebih dahulu!", "error");
-            try {
-                const cfgObj = parseFirebaseConfig(raw);
-                if (!cfgObj.apiKey || !cfgObj.projectId) {
-                    throw new Error("apiKey atau projectId tidak ditemukan.");
-                }
-                const jsonStr = JSON.stringify(cfgObj, null, 2);
-                localStorage.setItem(FB_CFG_KEY, jsonStr);
-                document.getElementById('firebase-config-textarea').value = jsonStr;
-                initFirebaseConnection(jsonStr, false);
-            } catch (err) {
-                showToast("Format firebaseConfig tidak valid: " + err.message, "error");
-            }
-        }
-
-        function initFirebaseConnection(jsonStr, silent = false) {
-            try {
-                const config = JSON.parse(jsonStr);
-
-                // Bersihkan listener lama
-                cloudListeners.forEach(unsub => typeof unsub === 'function' && unsub());
-                cloudListeners = [];
-
-                // Hapus instance Firebase lama jika sudah ada
-                if (firebase.apps && firebase.apps.length > 0) {
-                    firebase.apps.forEach(app => app.delete().catch(() => {}));
-                }
-
-                const fbApp = firebase.initializeApp(config);
-                firebase.auth().signInAnonymously().catch(err => {
-                    console.warn("Anonymous auth info:", err.message);
-                });
-
-                dbFirestore = firebase.firestore();
-                isCloudActive = true;
-                setCloudBadge('online');
-                updateInviteLinkUI();
-
-                // Listener 1: Koleksi Santri Real-Time
-                const unsubSantri = dbFirestore.collection('erapor_santri').onSnapshot(snapshot => {
-                    if (snapshot.empty) return;
-                    isRemoteSyncing = true;
-                    snapshot.docChanges().forEach(change => {
-                        const data = change.doc.data();
-                        if (change.type === 'removed') {
-                            appState.santriList = appState.santriList.filter(x => x.id !== data.id);
-                        } else {
-                            const idx = appState.santriList.findIndex(x => x.id === data.id);
-                            if (idx === -1) appState.santriList.push(data);
-                            else appState.santriList[idx] = data;
-                        }
-                    });
-                    if (!appState.santriList.some(x => x.id === appState.activeSantriId) && appState.santriList.length > 0) {
-                        appState.activeSantriId = appState.santriList[0].id;
-                    }
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    renderAll();
-                    setCloudBadge('online');
-                    isRemoteSyncing = false;
-                }, err => {
-                    console.error("Firestore santri listener:", err);
-                    showToast("Izin Firestore ditolak. Pastikan Rules Firestore sudah diizinkan.", "error");
-                });
-
-                // Listener 2: Pengaturan Sekolah & Guru
-                const unsubMeta = dbFirestore.collection('erapor_meta').doc('school_config').onSnapshot(docSnap => {
-                    if (!docSnap.exists) return;
-                    const meta = docSnap.data();
-                    isRemoteSyncing = true;
-                    if (meta.school) appState.school = { ...appState.school, ...meta.school };
-                    if (Array.isArray(meta.teachers) && meta.teachers.length > 0) appState.teachers = meta.teachers;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    renderAll();
-                    isRemoteSyncing = false;
-                }, err => console.error("Meta listener:", err));
-
-                // Listener 3: Arsip Semester
-                const unsubArc = dbFirestore.collection('erapor_archives').onSnapshot(snapshot => {
-                    isRemoteSyncing = true;
-                    const list = [];
-                    snapshot.forEach(doc => list.push(doc.data()));
-                    list.sort((a, b) => (b.archivedAt || 0) - (a.archivedAt || 0));
-                    appState.archives = list;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    renderArchiveCards();
-                    isRemoteSyncing = false;
-                }, err => console.error("Archive listener:", err));
-
-                cloudListeners.push(unsubSantri, unsubMeta, unsubArc);
-
-                if (!silent) showToast("Berhasil terhubung ke Firebase Cloud Real-Time!");
-            } catch (err) {
-                if (!silent) showToast("Gagal koneksi Firebase: " + err.message, "error");
-            }
-        }
-
-        async function pushAllLocalToCloud() {
-            if (!isCloudActive || !dbFirestore) return showToast("Hubungkan Firebase terlebih dahulu!", "error");
-            setCloudBadge('saving');
-            try {
-                for (const s of appState.santriList) {
-                    await dbFirestore.collection('erapor_santri').doc(s.id).set(JSON.parse(JSON.stringify(s)));
-                }
-                for (const arc of (appState.archives || [])) {
-                    await dbFirestore.collection('erapor_archives').doc(arc.id).set(JSON.parse(JSON.stringify(arc)));
-                }
-                await dbFirestore.collection('erapor_meta').doc('school_config').set({
-                    school: JSON.parse(JSON.stringify(appState.school)),
-                    teachers: JSON.parse(JSON.stringify(appState.teachers)),
-                    updatedAt: Date.now()
-                });
-                setCloudBadge('online');
-                showToast(`Berhasil mengunggah ${appState.santriList.length} santri & ${appState.archives.length} arsip ke Cloud!`);
-            } catch (err) {
-                showToast("Gagal unggah data: " + err.message, "error");
-            }
-        }
-
-        function disconnectFirebase() {
-            localStorage.removeItem(FB_CFG_KEY);
-            cloudListeners.forEach(unsub => typeof unsub === 'function' && unsub());
-            cloudListeners = [];
-            isCloudActive = false;
-            dbFirestore = null;
-            setCloudBadge('offline');
-            showToast("Koneksi Cloud diputus. Kembali ke Mode Lokal.");
-        }
-
-        function setCloudBadge(status) {
-            const dot = document.getElementById('cloud-status-dot');
-            const text = document.getElementById('cloud-status-text');
-            const panelBadge = document.getElementById('settings-cloud-badge');
-            const inviteSec = document.getElementById('invite-link-section');
-            const pushBtn = document.getElementById('btn-sync-push-all');
-
-            if (status === 'online') {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
-                text.textContent = "Cloud Online";
-                if (panelBadge) {
-                    panelBadge.textContent = "Terhubung Real-Time";
-                    panelBadge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
-                }
-                if (inviteSec) inviteSec.classList.remove('hidden');
-                if (pushBtn) pushBtn.classList.remove('hidden');
-            } else if (status === 'saving') {
-                dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-ping";
-                text.textContent = "Menyimpan...";
-            } else {
-                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-                text.textContent = "Mode Lokal";
-                if (panelBadge) {
-                    panelBadge.textContent = "Mode Lokal";
-                    panelBadge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
-                }
-                if (inviteSec) inviteSec.classList.add('hidden');
-                if (pushBtn) pushBtn.classList.add('hidden');
-            }
-        }
-
-        function updateInviteLinkUI() {
-            const cfg = localStorage.getItem(FB_CFG_KEY);
-            const inp = document.getElementById('invite-link-input');
-            if (!cfg || !inp) return;
-            const compact = JSON.stringify(JSON.parse(cfg));
-            const encoded = btoa(unescape(encodeURIComponent(compact)));
-            const cleanUrl = window.location.origin + window.location.pathname;
-            inp.value = `${cleanUrl}#config=${encoded}`;
-        }
-
-        function copyInviteLink() {
-            const inp = document.getElementById('invite-link-input');
-            if (!inp || !inp.value) return;
-            inp.select();
-            document.execCommand('copy');
-            showToast("Link undangan guru disalin! Siap dikirim ke WhatsApp.");
-        }
-
         function renderSettingsFields() {
             const sch = appState.school;
             document.getElementById('set-school-name').value = sch.name || "";
@@ -2704,7 +2689,7 @@
         }
 
         // =========================================================================
-        // 11. NAVIGASI TAB, MODAL & TOAST
+        // 13. NAVIGASI TAB, MODAL & TOAST
         // =========================================================================
         function switchTab(tabName) {
             ['input', 'preview', 'santri', 'archive', 'settings'].forEach(t => {
