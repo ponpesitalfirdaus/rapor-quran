@@ -224,7 +224,7 @@
 
                 <!-- KOLOM KIRI: BIODATA, TASMI' & ABSENSI (5 Kolom) -->
                 <div class="lg:col-span-5 space-y-5">
-                    <!-- 1. Biodata Peserta Didik -->
+                    <!-- 1. Biodata Peserta Didik (Semester & TP dikelola Global di Pengaturan) -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                             <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
@@ -258,21 +258,14 @@
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
                                 <input type="text" id="inp-kelas" oninput="updateBiodataField('kelas', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
-                                <select id="inp-semester" onchange="updateBiodataField('semester', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500">
-                                    <option value="Ganjil">Ganjil</option>
-                                    <option value="Genap">Genap</option>
-                                </select>
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
-                                <input type="text" id="inp-tp" oninput="updateBiodataField('tahunPelajaran', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+                            <div class="sm:col-span-2 flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <span class="text-slate-600">Periode Aktif: <b id="badge-global-periode" class="text-emerald-800">Semester Genap • TP 2024/2025</b></span>
+                                <button type="button" onclick="switchTab('settings')" class="text-blue-700 hover:underline font-bold">Ubah di Pengaturan</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 2. Capaian Tasmi' (Tanpa Kolom Sertif) -->
+                    <!-- 2. Capaian Tasmi' -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
                             <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">2</span>
@@ -290,12 +283,15 @@
                         </div>
                     </div>
 
-                    <!-- 3. Absensi Kehadiran (Jam Sekolah & Jam Pondok) -->
+                    <!-- 3. Absensi Kehadiran (Otomatis Hitung Hadir = Total - (Izin + Sakit + Alpa)) -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-                        <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">3</span>
-                            Absensi Kehadiran (Sekolah & Pondok)
-                        </h2>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">3</span>
+                                Absensi Kehadiran (Otomatis)
+                            </h2>
+                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Hadir = Total - (I+S+A)</span>
+                        </div>
 
                         <!-- Absensi Jam Sekolah -->
                         <div id="card-absensi-sekolah" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 transition-all">
@@ -309,20 +305,20 @@
                             </div>
                             <div class="grid grid-cols-4 gap-2 text-center">
                                 <div>
-                                    <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">Hadir</label>
-                                    <input type="number" min="0" id="abs-sch-hadir" oninput="updateAttendanceField('sekolah', 'hadir', this.value)" class="w-full rounded-lg border border-emerald-300 px-2 py-1 text-xs font-bold text-center bg-white">
+                                    <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">Hadir (Auto)</label>
+                                    <input type="number" min="0" id="abs-sch-hadir" readonly title="Otomatis dihitung dari Total dikurangi Izin, Sakit, dan Alpa" class="w-full rounded-lg border border-emerald-400 px-2 py-1 text-xs font-extrabold text-center bg-emerald-100/70 text-emerald-950 cursor-not-allowed">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Izin</label>
-                                    <input type="number" min="0" id="abs-sch-izin" oninput="updateAttendanceField('sekolah', 'izin', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                    <input type="number" min="0" id="abs-sch-izin" oninput="updateAttendanceField('sekolah', 'izin', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white font-semibold">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Sakit</label>
-                                    <input type="number" min="0" id="abs-sch-sakit" oninput="updateAttendanceField('sekolah', 'sakit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                    <input type="number" min="0" id="abs-sch-sakit" oninput="updateAttendanceField('sekolah', 'sakit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white font-semibold">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-rose-600 mb-0.5">Alpa</label>
-                                    <input type="number" min="0" id="abs-sch-alpa" oninput="updateAttendanceField('sekolah', 'alpa', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                    <input type="number" min="0" id="abs-sch-alpa" oninput="updateAttendanceField('sekolah', 'alpa', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white font-semibold">
                                 </div>
                             </div>
                         </div>
@@ -339,30 +335,30 @@
                             </div>
                             <div class="grid grid-cols-4 gap-2 text-center">
                                 <div>
-                                    <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">Hadir</label>
-                                    <input type="number" min="0" id="abs-pnd-hadir" oninput="updateAttendanceField('pondok', 'hadir', this.value)" class="w-full rounded-lg border border-emerald-300 px-2 py-1 text-xs font-bold text-center bg-white">
+                                    <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">Hadir (Auto)</label>
+                                    <input type="number" min="0" id="abs-pnd-hadir" readonly title="Otomatis dihitung dari Total dikurangi Izin, Sakit, dan Alpa" class="w-full rounded-lg border border-emerald-400 px-2 py-1 text-xs font-extrabold text-center bg-emerald-100/70 text-emerald-950 cursor-not-allowed">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Izin</label>
-                                    <input type="number" min="0" id="abs-pnd-izin" oninput="updateAttendanceField('pondok', 'izin', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                    <input type="number" min="0" id="abs-pnd-izin" oninput="updateAttendanceField('pondok', 'izin', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white font-semibold">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Sakit</label>
-                                    <input type="number" min="0" id="abs-pnd-sakit" oninput="updateAttendanceField('pondok', 'sakit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                    <input type="number" min="0" id="abs-pnd-sakit" oninput="updateAttendanceField('pondok', 'sakit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white font-semibold">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-rose-600 mb-0.5">Alpa</label>
-                                    <input type="number" min="0" id="abs-pnd-alpa" oninput="updateAttendanceField('pondok', 'alpa', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                    <input type="number" min="0" id="abs-pnd-alpa" oninput="updateAttendanceField('pondok', 'alpa', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white font-semibold">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 4. Akumulasi Hafalan & Guru Halaqah Khusus Santri -->
+                    <!-- 4. Akumulasi Hafalan & Pilihan Otomatis Guru Halaqah -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
                             <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">4</span>
-                            Akumulasi Hafalan & Penandatangan Santri
+                            Akumulasi Hafalan & Guru Halaqah
                         </h2>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -379,16 +375,16 @@
                             </div>
                             <div class="sm:col-span-2 pt-1">
                                 <button type="button" onclick="applyActiveTeacherToSantri()" class="w-full py-1.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-signature"></i> Terapkan Nama Guru & Sesi Aktif ke Tanda Tangan Santri Ini
+                                    <i class="fa-solid fa-signature"></i> Terapkan Guru & Sesi Aktif ke Tanda Tangan Santri Ini
                                 </button>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Pondok</label>
-                                <input type="text" id="inp-santri-guru-pondok" oninput="updateBiodataField('guruPondokName', this.value)" placeholder="Otomatis / Default Pondok" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                                <select id="inp-santri-guru-pondok" onchange="updateBiodataField('guruPondokName', this.value)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500"></select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Sekolah</label>
-                                <input type="text" id="inp-santri-guru-sekolah" oninput="updateBiodataField('guruSekolahName', this.value)" placeholder="Otomatis / Default Sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                                <select id="inp-santri-guru-sekolah" onchange="updateBiodataField('guruSekolahName', this.value)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500"></select>
                             </div>
                         </div>
                     </div>
@@ -725,110 +721,142 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- TAB 5: PENGATURAN SEKOLAH, 3 PENANDATANGAN & SINKRONISASI         -->
+        <!-- TAB 5: PENGATURAN SEKOLAH, PERIODE GLOBAL & TIM GURU              -->
         <!-- ================================================================= -->
         <section id="tab-settings" class="no-print hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-                <!-- 1. Pengaturan Kop Surat & 3 Penandatangan Rapor (Dual Unit: SMP IT & SMA IT) -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-school text-emerald-700"></i> Pengaturan Unit SMP IT & SMA IT
-                        </h3>
-                        <select id="settings-unit-selector" onchange="renderSettingsFields()" class="rounded-xl border border-emerald-400 px-3 py-1.5 text-xs font-extrabold bg-emerald-50 text-emerald-950">
-                            <option value="SMP IT Al Firdaus">Unit: SMP IT Al Firdaus</option>
-                            <option value="SMA IT Al Firdaus">Unit: SMA IT Al Firdaus</option>
-                        </select>
+                <!-- 1. Pengaturan Periode Global & Kop Surat Unit SMP IT / SMA IT -->
+                <div class="space-y-5">
+                    <!-- Kotak Pengaturan Semester & Tahun Pelajaran Global (Berlaku untuk Semua Santri) -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-amber-50/70 rounded-2xl p-5 shadow-sm border border-emerald-300 space-y-3">
+                        <div class="flex items-center justify-between border-b border-emerald-200/80 pb-2.5">
+                            <h3 class="font-bold text-sm sm:text-base text-emerald-950 flex items-center gap-2">
+                                <i class="fa-solid fa-calendar-check text-emerald-700"></i> Tahun Pelajaran & Semester (Semua Santri)
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-700 text-white text-[10px] font-bold">Global</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Pengaturan ini otomatis diterapkan ke <b>seluruh data santri</b> sekaligus tanpa perlu mengedit satu per satu.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Semester Aktif</label>
+                                <select id="set-global-semester" class="w-full rounded-xl border border-emerald-400 px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Ganjil">Ganjil</option>
+                                    <option value="Genap">Genap</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
+                                <input type="text" id="set-global-tp" placeholder="2024/2025" class="w-full rounded-xl border border-emerald-400 px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <button onclick="saveGlobalPeriodSettings()" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-check-double"></i> Terapkan Semua
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Resmi Sekolah (Kop Rapor)</label>
-                            <input type="text" id="set-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat & Kontak Sekolah</label>
-                            <input type="text" id="set-school-address" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Rapor</label>
-                            <input type="text" id="set-report-title" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat & Tanggal Rapor</label>
-                            <input type="text" id="set-report-date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Rumus Nilai Kuantitas</label>
-                            <select id="set-kuantitas-formula" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
-                                <option value="kkm75">Proporsional KKM 75 (45% &rarr; 80)</option>
-                                <option value="linear">Proporsional Murni (Persentase = Nilai)</option>
+                    <!-- Pengaturan Kop Surat & 3 Penandatangan Rapor (Dual Unit: SMP IT & SMA IT) -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-school text-emerald-700"></i> Pengaturan Unit SMP IT & SMA IT
+                            </h3>
+                            <select id="settings-unit-selector" onchange="renderSettingsFields()" class="rounded-xl border border-emerald-400 px-3 py-1.5 text-xs font-extrabold bg-emerald-50 text-emerald-950">
+                                <option value="SMP IT Al Firdaus">Unit: SMP IT Al Firdaus</option>
+                                <option value="SMA IT Al Firdaus">Unit: SMA IT Al Firdaus</option>
                             </select>
                         </div>
 
-                        <!-- Penandatangan 1: Kepala Sekolah Unit -->
-                        <div class="sm:col-span-2 pt-2 border-t border-slate-100">
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">1. Kepala Sekolah Unit Terpilih (Kiri)</span>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
-                            <input type="text" id="set-kepsek-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NUPTK Kepala Sekolah</label>
-                            <input type="text" id="set-kepsek-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Resmi Sekolah (Kop Rapor)</label>
+                                <input type="text" id="set-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat & Kontak Sekolah</label>
+                                <input type="text" id="set-school-address" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Rapor</label>
+                                <input type="text" id="set-report-title" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat & Tanggal Rapor</label>
+                                <input type="text" id="set-report-date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Rumus Nilai Kuantitas</label>
+                                <select id="set-kuantitas-formula" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                                    <option value="kkm75">Proporsional KKM 75 (45% &rarr; 80)</option>
+                                    <option value="linear">Proporsional Murni (Persentase = Nilai)</option>
+                                </select>
+                            </div>
 
-                        <!-- Penandatangan 2: Guru Halaqah Pondok -->
-                        <div class="sm:col-span-2 pt-2 border-t border-slate-100">
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">2. Default Guru Halaqah Pondok (Tengah)</span>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Halaqah Pondok</label>
-                            <input type="text" id="set-pondok-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NIP (Opsional)</label>
-                            <input type="text" id="set-pondok-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                        </div>
+                            <!-- Penandatangan 1: Kepala Sekolah Unit -->
+                            <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                                <span class="text-[11px] font-bold uppercase text-emerald-700">1. Kepala Sekolah Unit Terpilih (Kiri)</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
+                                <input type="text" id="set-kepsek-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NUPTK Kepala Sekolah</label>
+                                <input type="text" id="set-kepsek-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            </div>
 
-                        <!-- Penandatangan 3: Guru Halaqah Sekolah -->
-                        <div class="sm:col-span-2 pt-2 border-t border-slate-100">
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">3. Default Guru Halaqah Sekolah Unit Ini (Kanan)</span>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Halaqah Sekolah</label>
-                            <input type="text" id="set-sekolah-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NIP (Opsional)</label>
-                            <input type="text" id="set-sekolah-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                        </div>
+                            <!-- Penandatangan 2: Guru Halaqah Pondok -->
+                            <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                                <span class="text-[11px] font-bold uppercase text-emerald-700">2. Default Guru Halaqah Pondok (Tengah)</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Halaqah Pondok</label>
+                                <input type="text" id="set-pondok-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NUPTK (Opsional)</label>
+                                <input type="text" id="set-pondok-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            </div>
 
-                        <!-- Logo Kiri & Kanan -->
-                        <div class="sm:col-span-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap gap-2">
-                                <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-                                    <i class="fa-solid fa-image mr-1"></i> Ganti Logo Kiri
-                                    <input type="file" accept="image/*" onchange="uploadSchoolLogo('left', event)" class="hidden">
-                                </label>
-                                <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-                                    <i class="fa-solid fa-image mr-1"></i> Ganti Logo Kanan
-                                    <input type="file" accept="image/*" onchange="uploadSchoolLogo('right', event)" class="hidden">
-                                </label>
-                                <button onclick="resetSchoolLogos()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">
-                                    Reset Logo
+                            <!-- Penandatangan 3: Guru Halaqah Sekolah -->
+                            <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                                <span class="text-[11px] font-bold uppercase text-emerald-700">3. Default Guru Halaqah Sekolah Unit Ini (Kanan)</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Halaqah Sekolah</label>
+                                <input type="text" id="set-sekolah-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / NUPTK (Opsional)</label>
+                                <input type="text" id="set-sekolah-nik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            </div>
+
+                            <!-- Logo Kiri & Kanan -->
+                            <div class="sm:col-span-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-image mr-1"></i> Ganti Logo Kiri
+                                        <input type="file" accept="image/*" onchange="uploadSchoolLogo('left', event)" class="hidden">
+                                    </label>
+                                    <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-image mr-1"></i> Ganti Logo Kanan
+                                        <input type="file" accept="image/*" onchange="uploadSchoolLogo('right', event)" class="hidden">
+                                    </label>
+                                    <button onclick="resetSchoolLogos()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">
+                                        Reset Logo
+                                    </button>
+                                </div>
+                                <button onclick="saveSchoolSettings()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
+                                    <i class="fa-solid fa-check mr-1"></i> Simpan Pengaturan Unit
                                 </button>
                             </div>
-                            <button onclick="saveSchoolSettings()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
-                                <i class="fa-solid fa-check mr-1"></i> Simpan Pengaturan Unit
-                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Status Firebase Cloud & Tim Guru Kolaborator -->
+                <!-- 2. Status Firebase Cloud & Tim Guru Kolaborator (Dengan NIK & Edit) -->
                 <div class="space-y-5">
                     <!-- Status Cloud Tertanam Otomatis -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
@@ -839,7 +867,7 @@
                             <span id="settings-cloud-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Otomatis Terhubung</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Database Firebase <b>rapor-quran</b> sudah tertanam otomatis di dalam aplikasi. Semua guru yang membuka link GitHub Pages akan langsung terhubung dan dapat menginput nilai bersama secara <i>real-time</i> tanpa perlu memasukkan kode konfigurasi lagi.
+                            Database Firebase <b>rapor-quran</b> sudah tertanam otomatis di dalam aplikasi. Semua guru yang membuka link akan langsung terhubung dan dapat menginput nilai bersama secara <i>real-time</i>.
                         </p>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="pushAllLocalToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
@@ -851,17 +879,32 @@
                         </div>
                     </div>
 
-                    <!-- Daftar Tim Guru Kolaborator -->
+                    <!-- Daftar Tim Guru Kolaborator (Kolom NIK & Edit) -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-users-gear text-blue-700"></i> Tim Guru Pengisi Nilai
-                            </h3>
+                            <div>
+                                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-users-gear text-blue-700"></i> Tim Guru Pengisi Nilai
+                                </h3>
+                                <p class="text-[11px] text-slate-500">Otomatis muncul sebagai pilihan Guru Halaqah Pondok & Sekolah.</p>
+                            </div>
                             <button onclick="openAddTeacherModal()" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">
                                 <i class="fa-solid fa-plus mr-1"></i> Tambah Guru
                             </button>
                         </div>
-                        <div id="teacher-list-box" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-2.5">Nama Guru</th>
+                                        <th class="p-2.5">NIK / NUPTK</th>
+                                        <th class="p-2.5">Peran Halaqah</th>
+                                        <th class="p-2.5 text-center w-20">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teacher-list-box" class="divide-y divide-slate-200 bg-white"></tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <!-- Cadangan & Gabung JSON -->
@@ -921,7 +964,7 @@
         };
 
         // =========================================================================
-        // 2. STRUKTUR INDIKATOR TAHSIN (ELEMEN FASIH & SANTUN - SESUAI GAMBAR 1)
+        // 2. STRUKTUR INDIKATOR TAHSIN (ELEMEN FASIH & SANTUN)
         // =========================================================================
         const TAHSIN_INDICATORS = [
             {
@@ -1113,7 +1156,7 @@
         // =========================================================================
         // 4. KONSTANTA & DATA AWAL APLIKASI
         // =========================================================================
-        const STORAGE_KEY = 'erapor_fitrah_insani_db_v6';
+        const STORAGE_KEY = 'erapor_fitrah_insani_db_v7';
         const DRIVE_LOGO_ID = '1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_';
         const DRIVE_LOGO_URL = `https://lh3.googleusercontent.com/d/${DRIVE_LOGO_ID}`;
 
@@ -1121,7 +1164,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
                 <circle cx="60" cy="60" r="56" fill="#065f46" stroke="#fbbf24" stroke-width="5"/>
                 <text x="60" y="55" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">SMP IT</text>
-                <text x="60" y="76" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fde68a" text-anchor="middle">FITRAH INSANI</text>
+                <text x="60" y="76" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fde68a" text-anchor="middle">AL FIRDAUS</text>
             </svg>
         `);
 
@@ -1174,11 +1217,13 @@
             activeTeacherId: "guru_1",
             activeSession: "sekolah",
             activeSantriId: "santri_1",
+            globalSemester: "Genap",
+            globalTahunPelajaran: "2024/2025",
             school: JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"])),
             units: JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG)),
             teachers: [
-                { id: "guru_1", name: "Ahmad Khaetami, S.Pd.", role: "Multi-Halaqah (SMP IT, SMA IT & Pondok)" },
-                { id: "guru_2", name: "Ustadz Muhammad Yusuf, Lc.", role: "Guru Halaqah Pondok" }
+                { id: "guru_1", name: "Ahmad Khaetami, S.Pd.", nik: "", role: "Multi-Halaqah (SMP IT, SMA IT & Pondok)" },
+                { id: "guru_2", name: "Ustadz Muhammad Yusuf, Lc.", nik: "", role: "Guru Halaqah Pondok" }
             ],
             santriList: [
                 {
@@ -1253,11 +1298,28 @@
             return { ...DEFAULT_UNITS_CONFIG[key], ...appState.units[key] };
         }
 
+        function recalculateAttendanceObject(attObj) {
+            const total = Math.max(0, Number(attObj.total) || 0);
+            const izin = Math.max(0, Number(attObj.izin) || 0);
+            const sakit = Math.max(0, Number(attObj.sakit) || 0);
+            const alpa = Math.max(0, Number(attObj.alpa) || 0);
+            attObj.total = total;
+            attObj.izin = izin;
+            attObj.sakit = sakit;
+            attObj.alpa = alpa;
+            attObj.hadir = Math.max(0, total - (izin + sakit + alpa));
+            return attObj;
+        }
+
         function ensureSantriStructure(s) {
             if (!s.jenjang) {
                 const cls = String(s.kelas || "").toUpperCase();
                 s.jenjang = (cls.startsWith("X") || cls.includes("SMA")) ? "SMA IT Al Firdaus" : "SMP IT Al Firdaus";
             }
+            // Sinkronkan dengan periode global apabila tersedia
+            if (appState && appState.globalSemester) s.semester = appState.globalSemester;
+            if (appState && appState.globalTahunPelajaran) s.tahunPelajaran = appState.globalTahunPelajaran;
+
             if (!s.tahsinMutu || typeof s.tahsinMutu !== 'object') {
                 s.tahsinMutu = createDefaultTahsinMutu();
             }
@@ -1272,6 +1334,8 @@
             }
             if (!s.absensi.sekolah) s.absensi.sekolah = { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 };
             if (!s.absensi.pondok) s.absensi.pondok = { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 };
+            recalculateAttendanceObject(s.absensi.sekolah);
+            recalculateAttendanceObject(s.absensi.pondok);
             return s;
         }
 
@@ -1299,6 +1363,14 @@
             } else {
                 appState = JSON.parse(JSON.stringify(DEFAULT_APP_STATE));
             }
+
+            if (!appState.globalSemester) appState.globalSemester = appState.santriList[0]?.semester || "Genap";
+            if (!appState.globalTahunPelajaran) appState.globalTahunPelajaran = appState.santriList[0]?.tahunPelajaran || "2024/2025";
+
+            appState.teachers = (appState.teachers || []).map(t => ({
+                ...t,
+                nik: t.nik || ""
+            }));
 
             appState.santriList.forEach(s => {
                 ensureSantriStructure(s);
@@ -1329,6 +1401,8 @@
                 }
                 tasks.push(
                     dbFirestore.collection('erapor_meta').doc('school_config').set({
+                        globalSemester: appState.globalSemester,
+                        globalTahunPelajaran: appState.globalTahunPelajaran,
                         school: JSON.parse(JSON.stringify(appState.school)),
                         units: JSON.parse(JSON.stringify(appState.units)),
                         teachers: JSON.parse(JSON.stringify(appState.teachers)),
@@ -1401,6 +1475,8 @@
                     if (!docSnap.exists) return;
                     const meta = docSnap.data();
                     isRemoteSyncing = true;
+                    if (meta.globalSemester) appState.globalSemester = meta.globalSemester;
+                    if (meta.globalTahunPelajaran) appState.globalTahunPelajaran = meta.globalTahunPelajaran;
                     if (meta.school) appState.school = { ...appState.school, ...meta.school };
                     if (meta.units) {
                         appState.units = {
@@ -1408,7 +1484,14 @@
                             "SMA IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"], ...(meta.units["SMA IT Al Firdaus"] || {}) }
                         };
                     }
-                    if (Array.isArray(meta.teachers) && meta.teachers.length > 0) appState.teachers = meta.teachers;
+                    if (Array.isArray(meta.teachers) && meta.teachers.length > 0) {
+                        appState.teachers = meta.teachers.map(t => ({ ...t, nik: t.nik || "" }));
+                    }
+                    appState.santriList.forEach(s => {
+                        s.semester = appState.globalSemester;
+                        s.tahunPelajaran = appState.globalTahunPelajaran;
+                        if (s.autoDesc !== false) s.deskripsi = generateAutoDescription(s);
+                    });
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                     renderAll();
                     isRemoteSyncing = false;
@@ -1442,6 +1525,8 @@
                     await dbFirestore.collection('erapor_archives').doc(arc.id).set(JSON.parse(JSON.stringify(arc)));
                 }
                 await dbFirestore.collection('erapor_meta').doc('school_config').set({
+                    globalSemester: appState.globalSemester,
+                    globalTahunPelajaran: appState.globalTahunPelajaran,
                     school: JSON.parse(JSON.stringify(appState.school)),
                     units: JSON.parse(JSON.stringify(appState.units)),
                     teachers: JSON.parse(JSON.stringify(appState.teachers)),
@@ -1633,7 +1718,7 @@ service cloud.firestore {
             const p1 = `Alhamdulillah ananda ${namaPanggilan} menunjukkan capaian ${ketFasih} (Mutu Fasih: ${c.fasihMutu}), serta ${ketSantun} (Mutu Santun: ${c.santunMutu}).`;
 
             // Paragraf 2: Kesimpulan Kuantitas & Kualitas Hafalan Semester
-            const semName = (s.semester || "Genap").toLowerCase();
+            const semName = (appState?.globalSemester || s.semester || "Genap").toLowerCase();
             const lembarSetorStr = formatIndoDecimal(c.jumlahLembar);
             const targetSemStr = formatIndoDecimal(s.targetDescSem || c.targetLembar);
 
@@ -1645,7 +1730,7 @@ service cloud.firestore {
 
             const p2 = `Selama 3 bulan di semester ${semName}, ananda telah menyetorkan hafalan sebanyak ${lembarSetorStr} lembar dari target hafalan ${targetSemStr} lembar dengan kualitas hafalan ${predikatKualitas} (Tajwid ${c.avgTajwid}, Makhraj ${c.avgMakhraj}, Kelancaran ${c.avgKelancaran}).`;
 
-            // Paragraf 3: Kesimpulan Akumulasi Hafalan di Sekolah (Sesuai Jenjang SMP IT / SMA IT)
+            // Paragraf 3: Kesimpulan Akumulasi Hafalan di Sekolah
             const unitCfg = getUnitConfig(s.jenjang);
             const sekolahName = unitCfg.name
                 .replace("SMP ISLAM TERPADU", "SMP IT")
@@ -1776,6 +1861,31 @@ service cloud.firestore {
             renderRaporPreview();
         }
 
+        function populateSantriHalaqahTeacherSelects(s) {
+            const selPondok = document.getElementById('inp-santri-guru-pondok');
+            const selSekolah = document.getElementById('inp-santri-guru-sekolah');
+            if (!selPondok || !selSekolah) return;
+
+            const buildOptions = (currentVal, defaultLabel) => {
+                let opts = `<option value="">-- Otomatis (${defaultLabel}) --</option>`;
+                let matched = !currentVal;
+                appState.teachers.forEach(t => {
+                    const isSel = currentVal === t.name;
+                    if (isSel) matched = true;
+                    const nikBadge = t.nik ? ` (NIK: ${t.nik})` : '';
+                    opts += `<option value="${t.name}" ${isSel ? 'selected' : ''}>${t.name}${nikBadge}</option>`;
+                });
+                if (currentVal && !matched) {
+                    opts += `<option value="${currentVal}" selected>${currentVal}</option>`;
+                }
+                return opts;
+            };
+
+            const unitCfg = getUnitConfig(s.jenjang);
+            selPondok.innerHTML = buildOptions(s.guruPondokName, unitCfg.guruPondokName || "Default Pondok");
+            selSekolah.innerHTML = buildOptions(s.guruSekolahName, unitCfg.guruSekolahName || "Default Sekolah");
+        }
+
         function renderInputWorkspace() {
             const s = getActiveSantri();
             if (!s) return;
@@ -1785,24 +1895,30 @@ service cloud.firestore {
             document.getElementById('inp-nis').value = s.nis || "";
             document.getElementById('inp-nisn').value = s.nisn || "";
             document.getElementById('inp-kelas').value = s.kelas || "";
-            document.getElementById('inp-semester').value = s.semester || "Genap";
-            document.getElementById('inp-tp').value = s.tahunPelajaran || "";
+
+            const periodBadge = document.getElementById('badge-global-periode');
+            if (periodBadge) {
+                periodBadge.textContent = `Semester ${appState.globalSemester} • TP ${appState.globalTahunPelajaran}`;
+            }
 
             document.getElementById('inp-tasmi-label').value = s.tasmiLabel || "TASMI' Juz 30";
             document.getElementById('inp-tasmi-nilai').value = s.tasmiNilai || "-";
 
             // Absensi Sekolah & Pondok
-            document.getElementById('abs-sch-total').value = s.absensi.sekolah.total ?? 80;
-            document.getElementById('abs-sch-hadir').value = s.absensi.sekolah.hadir ?? 80;
-            document.getElementById('abs-sch-izin').value = s.absensi.sekolah.izin ?? 0;
-            document.getElementById('abs-sch-sakit').value = s.absensi.sekolah.sakit ?? 0;
-            document.getElementById('abs-sch-alpa').value = s.absensi.sekolah.alpa ?? 0;
+            recalculateAttendanceObject(s.absensi.sekolah);
+            recalculateAttendanceObject(s.absensi.pondok);
 
-            document.getElementById('abs-pnd-total').value = s.absensi.pondok.total ?? 80;
-            document.getElementById('abs-pnd-hadir').value = s.absensi.pondok.hadir ?? 80;
-            document.getElementById('abs-pnd-izin').value = s.absensi.pondok.izin ?? 0;
-            document.getElementById('abs-pnd-sakit').value = s.absensi.pondok.sakit ?? 0;
-            document.getElementById('abs-pnd-alpa').value = s.absensi.pondok.alpa ?? 0;
+            document.getElementById('abs-sch-total').value = s.absensi.sekolah.total;
+            document.getElementById('abs-sch-hadir').value = s.absensi.sekolah.hadir;
+            document.getElementById('abs-sch-izin').value = s.absensi.sekolah.izin;
+            document.getElementById('abs-sch-sakit').value = s.absensi.sekolah.sakit;
+            document.getElementById('abs-sch-alpa').value = s.absensi.sekolah.alpa;
+
+            document.getElementById('abs-pnd-total').value = s.absensi.pondok.total;
+            document.getElementById('abs-pnd-hadir').value = s.absensi.pondok.hadir;
+            document.getElementById('abs-pnd-izin').value = s.absensi.pondok.izin;
+            document.getElementById('abs-pnd-sakit').value = s.absensi.pondok.sakit;
+            document.getElementById('abs-pnd-alpa').value = s.absensi.pondok.alpa;
 
             document.getElementById('inp-jilid-halaman').value = s.jilidHalaman || "...";
             document.getElementById('inp-target-lembar').value = s.targetLembar ?? 5;
@@ -1810,8 +1926,8 @@ service cloud.firestore {
             document.getElementById('inp-target-desc-sem').value = s.targetDescSem ?? 2.5;
             document.getElementById('inp-akumulasi-juz').value = s.akumulasiJuzText || "";
             document.getElementById('inp-target-sekolah').value = s.targetSekolahText || "";
-            document.getElementById('inp-santri-guru-pondok').value = s.guruPondokName || "";
-            document.getElementById('inp-santri-guru-sekolah').value = s.guruSekolahName || "";
+
+            populateSantriHalaqahTeacherSelects(s);
 
             if (s.updatedBy) {
                 document.getElementById('last-edited-badge').textContent = `Diisi: ${s.updatedBy}`;
@@ -1922,8 +2038,17 @@ service cloud.firestore {
         function updateAttendanceField(sessionType, field, val) {
             const s = getActiveSantri();
             if (!s) return;
-            s.absensi[sessionType][field] = Number(val) || 0;
+            s.absensi[sessionType][field] = Math.max(0, Number(val) || 0);
+            recalculateAttendanceObject(s.absensi[sessionType]);
+
+            const prefix = sessionType === 'sekolah' ? 'abs-sch' : 'abs-pnd';
+            const hadirInput = document.getElementById(`${prefix}-hadir`);
+            if (hadirInput) {
+                hadirInput.value = s.absensi[sessionType].hadir;
+            }
+
             stampSantriEditor(s);
+            renderRaporPreview();
             saveState(true, s);
         }
 
@@ -1965,9 +2090,12 @@ service cloud.firestore {
             if (field === 'nama' || field === 'jilidHalaman') {
                 renderTahsinMutuFormTable(s);
             }
+            if (field === 'jenjang') {
+                populateSantriHalaqahTeacherSelects(s);
+            }
             refreshLiveCalculationAndDesc();
             saveState(true, s);
-            if (field === 'nama' || field === 'kelas' || field === 'jenjang') {
+            if (['nama', 'kelas', 'jenjang', 'guruPondokName', 'guruSekolahName', 'tasmiLabel', 'tasmiNilai'].includes(field)) {
                 renderSantriDropdowns();
                 renderRaporPreview();
             }
@@ -2080,20 +2208,34 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 9. TEMPLATE CETAK RAPOR A4 PRESISI (SESUAI GAMBAR 1 & 2, TANPA SERTIF)
+        // 9. TEMPLATE CETAK RAPOR A4 PRESISI
         // =========================================================================
-        function buildRaporHTML(s, schoolOverride = null) {
+        function findTeacherNikByName(name) {
+            if (!name || !appState || !Array.isArray(appState.teachers)) return "";
+            const found = appState.teachers.find(t => t.name.trim().toLowerCase() === name.trim().toLowerCase());
+            return found && found.nik ? found.nik.trim() : "";
+        }
+
+        function buildRaporHTML(s, schoolOverride = null, periodOverride = null) {
             ensureSantriStructure(s);
             const sch = schoolOverride || getUnitConfig(s.jenjang);
             const c = calculateSantriScores(s);
             const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
 
-            const pondokName = (s.guruPondokName && s.guruPondokName.trim()) ? s.guruPondokName.trim() : (sch.guruPondokName || "Guru Halaqah Pondok");
-            const pondokNik = (s.guruPondokName && s.guruPondokName.trim()) ? "" : (sch.guruPondokNik || "");
-            const sekolahName = (s.guruSekolahName && s.guruSekolahName.trim()) ? s.guruSekolahName.trim() : (sch.guruSekolahName || "Guru Halaqah Sekolah");
-            const sekolahNik = (s.guruSekolahName && s.guruSekolahName.trim()) ? "" : (sch.guruSekolahNik || "");
+            const semesterText = periodOverride?.semester || appState?.globalSemester || s.semester || "Genap";
+            const tpText = periodOverride?.tahunPelajaran || appState?.globalTahunPelajaran || s.tahunPelajaran || "2024/2025";
 
-            // Render Baris Tabel Tahsin (Elemen Fasih & Santun Sesuai Gambar 1)
+            const pondokName = (s.guruPondokName && s.guruPondokName.trim()) ? s.guruPondokName.trim() : (sch.guruPondokName || "Guru Halaqah Pondok");
+            const pondokNik = (s.guruPondokName && s.guruPondokName.trim())
+                ? (findTeacherNikByName(s.guruPondokName) || "")
+                : (findTeacherNikByName(sch.guruPondokName) || sch.guruPondokNik || "");
+
+            const sekolahName = (s.guruSekolahName && s.guruSekolahName.trim()) ? s.guruSekolahName.trim() : (sch.guruSekolahName || "Guru Halaqah Sekolah");
+            const sekolahNik = (s.guruSekolahName && s.guruSekolahName.trim())
+                ? (findTeacherNikByName(s.guruSekolahName) || "")
+                : (findTeacherNikByName(sch.guruSekolahName) || sch.guruSekolahNik || "");
+
+            // Render Baris Tabel Tahsin
             const tahsinMutuRowsHTML = TAHSIN_INDICATORS.map(item => {
                 const mutuVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
                 const capaianText = buildTahsinIndicatorText(item.key, mutuVal, s.nama, s.jilidHalaman);
@@ -2167,7 +2309,7 @@ service cloud.firestore {
                             <td style="padding:1px 0;">${s.nis}</td>
                             <td style="padding:1px 0;">Semester</td>
                             <td style="padding:1px 0;">:</td>
-                            <td style="padding:1px 0;">${s.semester}</td>
+                            <td style="padding:1px 0;">${semesterText}</td>
                         </tr>
                         <tr>
                             <td style="padding:1px 0;">Nomor Induk Siswa Nasional</td>
@@ -2175,11 +2317,11 @@ service cloud.firestore {
                             <td style="padding:1px 0;">${s.nisn}</td>
                             <td style="padding:1px 0;">Tahun Pelajaran</td>
                             <td style="padding:1px 0;">:</td>
-                            <td style="padding:1px 0;">${s.tahunPelajaran}</td>
+                            <td style="padding:1px 0;">${tpText}</td>
                         </tr>
                     </table>
 
-                    <!-- TABEL TAHSIN (ELEMEN FASIH & SANTUN SESUAI GAMBAR 1) -->
+                    <!-- TABEL TAHSIN -->
                     <table class="rapor-table" style="margin-bottom:7px;">
                         <thead>
                             <tr class="bg-rapor-green">
@@ -2271,7 +2413,7 @@ service cloud.firestore {
                         </tbody>
                     </table>
 
-                    <!-- TABEL ABSENSI KEHADIRAN & TASMI' (OPSI 2 - MENYATU DI SAMPING KOLOM KEHADIRAN) -->
+                    <!-- TABEL ABSENSI KEHADIRAN & TASMI' -->
                     <table class="rapor-table" style="margin-bottom:9px;">
                         <tbody>
                             <tr>
@@ -2331,21 +2473,21 @@ service cloud.firestore {
                                 <div>Kepala ${sch.name.replace("SMP ISLAM TERPADU", "SMP IT").replace("SMA ISLAM TERPADU", "SMA IT")}</div>
                                 <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${sch.kepsekName}</div>
-                                <div>${sch.kepsekNik || ""}</div>
+                                <div>${sch.kepsekNik ? 'NIK. ' + sch.kepsekNik : ''}</div>
                             </td>
                             <td style="width:33%; vertical-align:top; text-align:center;">
                                 <div style="height:14px;">&nbsp;</div>
                                 <div>Guru Halaqah Pondok</div>
                                 <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${pondokName}</div>
-                                <div>${pondokNik}</div>
+                                <div>${pondokNik ? 'NIK. ' + pondokNik : ''}</div>
                             </td>
                             <td style="width:33%; vertical-align:top; text-align:left; padding-left:14px;">
                                 <div style="height:14px;">${sch.reportDate}</div>
                                 <div>Guru Halaqah Sekolah</div>
                                 <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${sekolahName}</div>
-                                <div>${sekolahNik}</div>
+                                <div>${sekolahNik ? 'NIK. ' + sekolahNik : ''}</div>
                             </td>
                         </tr>
                     </table>
@@ -2373,7 +2515,7 @@ service cloud.firestore {
 
             html2pdf().set({
                 margin: [2, 2, 2, 2],
-                filename: `Rapor_Quran_${s.nama.replace(/\s+/g, '_')}_${s.semester}.pdf`,
+                filename: `Rapor_Quran_${s.nama.replace(/\s+/g, '_')}_${appState.globalSemester}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, allowTaint: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -2407,7 +2549,9 @@ service cloud.firestore {
             const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
 
             const pondokName = (s.guruPondokName && s.guruPondokName.trim()) ? s.guruPondokName.trim() : sch.guruPondokName;
+            const pondokNik = findTeacherNikByName(pondokName) || sch.guruPondokNik || "";
             const sekolahName = (s.guruSekolahName && s.guruSekolahName.trim()) ? s.guruSekolahName.trim() : sch.guruSekolahName;
+            const sekolahNik = findTeacherNikByName(sekolahName) || sch.guruSekolahNik || "";
 
             const rows = [
                 [sch.name],
@@ -2415,8 +2559,8 @@ service cloud.firestore {
                 [sch.reportTitle],
                 [],
                 ["Nama Peserta Didik", ": " + s.nama, "", "", "", "Kelas", ": " + s.kelas],
-                ["Nomor Induk Siswa", ": " + s.nis, "", "", "", "Semester", ": " + s.semester],
-                ["NISN", ": " + s.nisn, "", "", "", "Tahun Pelajaran", ": " + s.tahunPelajaran],
+                ["Nomor Induk Siswa", ": " + s.nis, "", "", "", "Semester", ": " + appState.globalSemester],
+                ["NISN", ": " + s.nisn, "", "", "", "Tahun Pelajaran", ": " + appState.globalTahunPelajaran],
                 [],
                 ["TAHSIN (CAPAIAN PERKEMBANGAN FASIH & SANTUN)"],
                 ["Elemen", "Lingkup Perkembangan", "Nilai Mutu", "Capaian Perkembangan"]
@@ -2460,7 +2604,7 @@ service cloud.firestore {
             rows.push([]);
             rows.push([]);
             rows.push([sch.kepsekName, "", "", pondokName, "", "", sekolahName]);
-            rows.push([sch.kepsekNik, "", "", sch.guruPondokNik || "", "", "", sch.guruSekolahNik || ""]);
+            rows.push([sch.kepsekNik, "", "", pondokNik, "", "", sekolahNik]);
 
             const ws = XLSX.utils.aoa_to_sheet(rows);
             const wb = XLSX.utils.book_new();
@@ -2482,7 +2626,7 @@ service cloud.firestore {
                 const c = calculateSantriScores(s);
                 const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
                 return [
-                    idx + 1, s.nama, s.nis, s.nisn, s.kelas, s.semester, s.tahunPelajaran,
+                    idx + 1, s.nama, s.nis, s.nisn, s.kelas, appState.globalSemester, appState.globalTahunPelajaran,
                     c.mutuTahsin, c.nilaiTahsin, c.jumlahLembar, c.targetLembar, c.persentaseCapaian,
                     c.nilaiKuantitas, c.nilaiKualitas, c.nilaiTahfizh, c.nilaiAkhir,
                     s.tasmiNilai, s.absensi?.sekolah?.hadir ?? 80, s.absensi?.pondok?.hadir ?? 80, desc.join(" ")
@@ -2524,8 +2668,8 @@ service cloud.firestore {
                             nis,
                             nisn,
                             kelas,
-                            semester: sample.semester || "Genap",
-                            tahunPelajaran: sample.tahunPelajaran || "2024/2025",
+                            semester: appState.globalSemester,
+                            tahunPelajaran: appState.globalTahunPelajaran,
                             jilidHalaman: "...",
                             tahsinMutu: createDefaultTahsinMutu(),
                             tahfizh: [],
@@ -2683,8 +2827,8 @@ service cloud.firestore {
                 nis,
                 nisn,
                 kelas,
-                semester: sample.semester || "Genap",
-                tahunPelajaran: sample.tahunPelajaran || "2024/2025",
+                semester: appState.globalSemester,
+                tahunPelajaran: appState.globalTahunPelajaran,
                 jilidHalaman: "...",
                 tahsinMutu: createDefaultTahsinMutu(),
                 tahfizh: [],
@@ -2744,8 +2888,7 @@ service cloud.firestore {
         // 12. ARSIP SEMESTER & TRANSISI SEMESTER BARU (TAB 4)
         // =========================================================================
         function openCreateArchiveModal() {
-            const sample = appState.santriList[0] || { semester: "Genap", tahunPelajaran: "2024/2025" };
-            const defaultLabel = `Semester ${sample.semester} - TP ${sample.tahunPelajaran}`;
+            const defaultLabel = `Semester ${appState.globalSemester} - TP ${appState.globalTahunPelajaran}`;
             openModal(
                 "Arsipkan Rapor Semester Aktif",
                 `
@@ -2773,6 +2916,8 @@ service cloud.firestore {
 
             const snapshotSantri = appState.santriList.map(s => {
                 const clone = JSON.parse(JSON.stringify(s));
+                clone.semester = appState.globalSemester;
+                clone.tahunPelajaran = appState.globalTahunPelajaran;
                 if (clone.autoDesc !== false) clone.deskripsi = generateAutoDescription(clone);
                 return clone;
             });
@@ -2781,9 +2926,12 @@ service cloud.firestore {
                 id: "arc_" + Date.now(),
                 title,
                 note,
+                semesterSnapshot: appState.globalSemester,
+                tahunPelajaranSnapshot: appState.globalTahunPelajaran,
                 archivedAt: Date.now(),
                 archivedBy: appState.teachers.find(t => t.id === appState.activeTeacherId)?.name || "Admin",
                 schoolSnapshot: JSON.parse(JSON.stringify(appState.school)),
+                unitsSnapshot: JSON.parse(JSON.stringify(appState.units)),
                 santriList: snapshotSantri
             };
 
@@ -2803,8 +2951,7 @@ service cloud.firestore {
         }
 
         function openNewSemesterResetModal() {
-            const sample = appState.santriList[0] || { semester: "Genap", tahunPelajaran: "2024/2025" };
-            const nextSem = sample.semester === "Ganjil" ? "Genap" : "Ganjil";
+            const nextSem = appState.globalSemester === "Ganjil" ? "Genap" : "Ganjil";
             openModal(
                 "Mulai Semester Baru (Reset Nilai)",
                 `
@@ -2823,7 +2970,7 @@ service cloud.firestore {
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Pelajaran</label>
-                            <input type="text" id="modal-new-tp" value="${sample.tahunPelajaran || '2025/2026'}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+                            <input type="text" id="modal-new-tp" value="${appState.globalTahunPelajaran || '2025/2026'}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
                         </div>
                     </div>
                 </div>
@@ -2836,6 +2983,9 @@ service cloud.firestore {
         function confirmNewSemesterReset() {
             const newSem = document.getElementById('modal-new-sem').value;
             const newTp = document.getElementById('modal-new-tp').value.trim() || "2025/2026";
+
+            appState.globalSemester = newSem;
+            appState.globalTahunPelajaran = newTp;
 
             appState.santriList.forEach(s => {
                 s.semester = newSem;
@@ -2966,7 +3116,12 @@ service cloud.firestore {
             selectedArchiveSantriId = santriId;
             const previewBox = document.getElementById('archive-rapor-preview-box');
             previewBox.classList.remove('hidden');
-            document.getElementById('archive-rapor-sheet-holder').innerHTML = buildRaporHTML(s, arc.schoolSnapshot);
+            const unitSnap = arc.unitsSnapshot?.[s.jenjang] || arc.schoolSnapshot;
+            const periodSnap = {
+                semester: arc.semesterSnapshot || s.semester,
+                tahunPelajaran: arc.tahunPelajaranSnapshot || s.tahunPelajaran
+            };
+            document.getElementById('archive-rapor-sheet-holder').innerHTML = buildRaporHTML(s, unitSnap, periodSnap);
             previewBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
@@ -3016,9 +3171,37 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 13. PENGATURAN SEKOLAH, GURU & BACKUP JSON (TAB 5)
+        // 13. PENGATURAN SEKOLAH, PERIODE GLOBAL, TIM GURU (NIK & EDIT) & BACKUP
         // =========================================================================
+        function saveGlobalPeriodSettings() {
+            const newSem = document.getElementById('set-global-semester').value;
+            const newTp = document.getElementById('set-global-tp').value.trim() || "2024/2025";
+
+            appState.globalSemester = newSem;
+            appState.globalTahunPelajaran = newTp;
+
+            appState.santriList.forEach(s => {
+                s.semester = newSem;
+                s.tahunPelajaran = newTp;
+                if (s.autoDesc !== false) {
+                    s.deskripsi = generateAutoDescription(s);
+                }
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            if (isCloudActive && dbFirestore) {
+                pushAllLocalToCloud(true);
+            }
+            renderAll();
+            showToast(`Semester ${newSem} & TP ${newTp} berhasil diterapkan ke semua (${appState.santriList.length}) santri!`);
+        }
+
         function renderSettingsFields() {
+            const globalSemEl = document.getElementById('set-global-semester');
+            const globalTpEl = document.getElementById('set-global-tp');
+            if (globalSemEl) globalSemEl.value = appState.globalSemester || "Genap";
+            if (globalTpEl) globalTpEl.value = appState.globalTahunPelajaran || "2024/2025";
+
             const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
             const sch = getUnitConfig(unitKey);
             document.getElementById('set-school-name').value = sch.name || "";
@@ -3036,15 +3219,21 @@ service cloud.firestore {
             const tBox = document.getElementById('teacher-list-box');
             if (tBox) {
                 tBox.innerHTML = appState.teachers.map(t => `
-                    <div class="p-3 flex items-center justify-between bg-white">
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">${t.name}</div>
-                            <div class="text-[11px] text-slate-500">${t.role || 'Guru Learning Qur\'an'}</div>
-                        </div>
-                        <button onclick="removeTeacher('${t.id}')" class="text-rose-500 hover:text-rose-700 text-xs p-1.5" title="Hapus Guru">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-bold text-slate-800">${t.name}</td>
+                        <td class="p-2.5 text-slate-600 font-mono text-[11px]">${t.nik || '-'}</td>
+                        <td class="p-2.5 text-slate-500 text-[11px]">${t.role || 'Guru Learning Qur\'an'}</td>
+                        <td class="p-2.5 text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="openEditTeacherModal('${t.id}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold" title="Edit Guru">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="removeTeacher('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px]" title="Hapus Guru">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
                 `).join('');
             }
         }
@@ -3104,12 +3293,16 @@ service cloud.firestore {
 
         function openAddTeacherModal() {
             openModal(
-                "Tambah Guru Kolaborator",
+                "Tambah Guru Pengisi Nilai",
                 `
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru *</label>
                         <input type="text" id="modal-teacher-name" placeholder="Ustadz / Ustadzah..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIK / NUPTK (Opsional)</label>
+                        <input type="text" id="modal-teacher-nik" placeholder="Contoh: 199501012020011001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Lingkup Halaqah</label>
@@ -3130,14 +3323,78 @@ service cloud.firestore {
         function confirmAddTeacher() {
             const name = document.getElementById('modal-teacher-name').value.trim();
             if (!name) return showToast("Nama guru wajib diisi!", "error");
+            const nik = document.getElementById('modal-teacher-nik').value.trim();
             const role = document.getElementById('modal-teacher-role').value.trim();
-            const newTeacher = { id: "guru_" + Date.now(), name, role };
+            const newTeacher = { id: "guru_" + Date.now(), name, nik, role };
             appState.teachers.push(newTeacher);
             appState.activeTeacherId = newTeacher.id;
             saveState(true);
             closeModal();
             renderAll();
             showToast("Guru berhasil ditambahkan!");
+        }
+
+        function openEditTeacherModal(id) {
+            const t = appState.teachers.find(x => x.id === id);
+            if (!t) return;
+            const roles = [
+                "Multi-Halaqah (SMP IT, SMA IT & Pondok)",
+                "Guru Halaqah Sekolah (SMP IT)",
+                "Guru Halaqah Sekolah (SMA IT)",
+                "Guru Halaqah Pondok"
+            ];
+            const roleOptions = roles.map(r => `<option value="${r}" ${t.role === r ? 'selected' : ''}>${r}</option>`).join('');
+
+            openModal(
+                "Edit Data Guru Pengisi Nilai",
+                `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru *</label>
+                        <input type="text" id="modal-edit-teacher-name" value="${t.name}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIK / NUPTK (Opsional)</label>
+                        <input type="text" id="modal-edit-teacher-nik" value="${t.nik || ''}" placeholder="Nomor Induk Kepegawaian" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Lingkup Halaqah</label>
+                        <select id="modal-edit-teacher-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
+                            ${roleOptions}
+                        </select>
+                    </div>
+                </div>
+                `,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+                 <button onclick="confirmEditTeacher('${id}')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Perubahan</button>`
+            );
+        }
+
+        function confirmEditTeacher(id) {
+            const t = appState.teachers.find(x => x.id === id);
+            if (!t) return;
+            const newName = document.getElementById('modal-edit-teacher-name').value.trim();
+            if (!newName) return showToast("Nama guru wajib diisi!", "error");
+            const oldName = t.name;
+            const newNik = document.getElementById('modal-edit-teacher-nik').value.trim();
+            const newRole = document.getElementById('modal-edit-teacher-role').value.trim();
+
+            t.name = newName;
+            t.nik = newNik;
+            t.role = newRole;
+
+            // Perbarui nama guru yang sudah terpasang di santri jika namanya diedit
+            if (oldName !== newName) {
+                appState.santriList.forEach(s => {
+                    if (s.guruPondokName === oldName) s.guruPondokName = newName;
+                    if (s.guruSekolahName === oldName) s.guruSekolahName = newName;
+                });
+            }
+
+            saveState(true);
+            renderAll();
+            closeModal();
+            showToast("Data guru berhasil diperbarui!");
         }
 
         function removeTeacher(id) {
