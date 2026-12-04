@@ -43,7 +43,7 @@
             min-height: 296mm;
             background: #ffffff;
             margin: 0 auto;
-            padding: 8mm 10mm;
+            padding: 7mm 9mm;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
             font-family: 'Times New Roman', Times, serif;
             color: #000000;
@@ -54,13 +54,13 @@
         .rapor-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 11.5px;
+            font-size: 10.5px;
         }
 
         .rapor-table th,
         .rapor-table td {
             border: 1px solid #000000;
-            padding: 3px 6px;
+            padding: 2.5px 5px;
             vertical-align: middle;
         }
 
@@ -68,6 +68,12 @@
             font-weight: bold;
             text-align: center;
             background-color: #ffffff;
+        }
+
+        .bg-rapor-green {
+            background-color: #a9d08e !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
         .bg-rapor-yellow {
@@ -102,7 +108,7 @@
                 margin: 0 !important;
                 width: 100% !important;
                 min-height: auto !important;
-                padding: 4mm 6mm !important;
+                padding: 3mm 5mm !important;
                 page-break-after: always;
             }
             .rapor-sheet:last-child {
@@ -168,7 +174,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
 
         <!-- ================================================================= -->
-        <!-- TAB 1: INPUT NILAI TAHSIN & TAHFIZH                               -->
+        <!-- TAB 1: INPUT NILAI TAHSIN (FASIH & SANTUN) & TAHFIZH              -->
         <!-- ================================================================= -->
         <section id="tab-input" class="no-print space-y-5">
             <!-- Selector Santri Aktif & Quick Action -->
@@ -183,9 +189,9 @@
 
                 <!-- Ringkasan Skor Real-Time -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
-                        <span class="block text-[10px] uppercase font-bold text-slate-500">Nilai Tahsin</span>
-                        <span id="live-nilai-tahsin" class="text-sm font-extrabold text-slate-800">82</span>
+                    <div class="px-3 py-1.5 rounded-xl bg-lime-50 border border-lime-300 text-center">
+                        <span class="block text-[10px] uppercase font-bold text-lime-800">Tahsin (Mutu)</span>
+                        <span id="live-nilai-tahsin" class="text-sm font-extrabold text-lime-900">B (85)</span>
                     </div>
                     <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
                         <span class="block text-[10px] uppercase font-bold text-emerald-700">Nilai Tahfizh</span>
@@ -193,7 +199,7 @@
                     </div>
                     <div class="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-center">
                         <span class="block text-[10px] uppercase font-bold text-amber-800">Nilai Akhir</span>
-                        <span id="live-nilai-akhir" class="text-sm font-extrabold text-amber-950">80</span>
+                        <span id="live-nilai-akhir" class="text-sm font-extrabold text-amber-950">82</span>
                     </div>
                     <button onclick="switchTab('preview')" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                         <i class="fa-solid fa-eye"></i> Lihat Rapor & PDF
@@ -204,7 +210,7 @@
             <!-- Grid Form Utama -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-                <!-- KOLOM KIRI: BIODATA & TAHSIN (5 Kolom) -->
+                <!-- KOLOM KIRI: BIODATA, TASMI' & ABSENSI (5 Kolom) -->
                 <div class="lg:col-span-5 space-y-5">
                     <!-- 1. Biodata Peserta Didik -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
@@ -247,46 +253,13 @@
                         </div>
                     </div>
 
-                    <!-- 2. Penilaian Tahsin -->
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                            <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">2</span>
-                                Penilaian Tahsin
-                            </h2>
-                            <button onclick="addTahsinRow()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">
-                                <i class="fa-solid fa-plus mr-1"></i> Tambah Materi
-                            </button>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-xs border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-100 text-slate-700">
-                                        <th class="p-2 text-left rounded-tl-lg">Materi Tahsin</th>
-                                        <th class="p-2 text-center w-16">Sumatif</th>
-                                        <th class="p-2 text-center w-16">Praktik</th>
-                                        <th class="p-2 text-center w-14">Akhir</th>
-                                        <th class="p-2 w-8 rounded-tr-lg"></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tahsin-input-tbody" class="divide-y divide-slate-200"></tbody>
-                            </table>
-                        </div>
-
-                        <div class="flex items-center justify-between bg-amber-100/80 border border-amber-300 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-950">
-                            <span>RATA-RATA NILAI TAHSIN</span>
-                            <span id="form-total-tahsin" class="text-base">82</span>
-                        </div>
-                    </div>
-
-                    <!-- 3. Tasmi' & Sertifikat -->
+                    <!-- 2. Capaian Tasmi' (Tanpa Kolom Sertif) -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">3</span>
-                            Capaian Tasmi' & Sertifikasi
+                            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">2</span>
+                            Capaian Tasmi'
                         </h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Kotak Tasmi'</label>
                                 <input type="text" id="inp-tasmi-label" oninput="updateBiodataField('tasmiLabel', this.value)" placeholder="TASMI' Juz 30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
@@ -295,22 +268,160 @@
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Tasmi'</label>
                                 <input type="text" id="inp-tasmi-nilai" oninput="updateBiodataField('tasmiNilai', this.value)" placeholder="83 atau -" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-center">
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Absensi Kehadiran (Jam Sekolah & Jam Pondok) -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                        <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">3</span>
+                            Absensi Kehadiran (Sekolah & Pondok)
+                        </h2>
+
+                        <!-- Absensi Jam Sekolah -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-school text-emerald-700 mr-1"></i> Absensi pada Jam Sekolah</span>
+                                <div class="flex items-center gap-1.5 text-xs">
+                                    <span class="text-slate-500">Total:</span>
+                                    <input type="number" min="0" id="abs-sch-total" oninput="updateAttendanceField('sekolah', 'total', this.value)" class="w-14 rounded-lg border border-slate-300 px-1.5 py-0.5 text-center font-bold bg-white">
+                                    <span class="text-slate-500">x</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">Hadir</label>
+                                    <input type="number" min="0" id="abs-sch-hadir" oninput="updateAttendanceField('sekolah', 'hadir', this.value)" class="w-full rounded-lg border border-emerald-300 px-2 py-1 text-xs font-bold text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Izin</label>
+                                    <input type="number" min="0" id="abs-sch-izin" oninput="updateAttendanceField('sekolah', 'izin', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Sakit</label>
+                                    <input type="number" min="0" id="abs-sch-sakit" oninput="updateAttendanceField('sekolah', 'sakit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-rose-600 mb-0.5">Alpa</label>
+                                    <input type="number" min="0" id="abs-sch-alpa" oninput="updateAttendanceField('sekolah', 'alpa', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Absensi Jam Pondok -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-mosque text-emerald-700 mr-1"></i> Absensi pada Jam Pondok</span>
+                                <div class="flex items-center gap-1.5 text-xs">
+                                    <span class="text-slate-500">Total:</span>
+                                    <input type="number" min="0" id="abs-pnd-total" oninput="updateAttendanceField('pondok', 'total', this.value)" class="w-14 rounded-lg border border-slate-300 px-1.5 py-0.5 text-center font-bold bg-white">
+                                    <span class="text-slate-500">x</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">Hadir</label>
+                                    <input type="number" min="0" id="abs-pnd-hadir" oninput="updateAttendanceField('pondok', 'hadir', this.value)" class="w-full rounded-lg border border-emerald-300 px-2 py-1 text-xs font-bold text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Izin</label>
+                                    <input type="number" min="0" id="abs-pnd-izin" oninput="updateAttendanceField('pondok', 'izin', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Sakit</label>
+                                    <input type="number" min="0" id="abs-pnd-sakit" oninput="updateAttendanceField('pondok', 'sakit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-rose-600 mb-0.5">Alpa</label>
+                                    <input type="number" min="0" id="abs-pnd-alpa" oninput="updateAttendanceField('pondok', 'alpa', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center bg-white">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Akumulasi Hafalan & Guru Halaqah Khusus Santri -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">4</span>
+                            Akumulasi Hafalan & Penandatangan Santri
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Sertif</label>
-                                <input type="text" id="inp-sertif-nilai" oninput="updateBiodataField('sertifNilai', this.value)" placeholder="- atau Lulus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-center">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Target Deskripsi Semester (Lbr)</label>
+                                <input type="number" step="0.25" id="inp-target-desc-sem" oninput="updateBiodataField('targetDescSem', parseFloat(this.value) || 0)" placeholder="2.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Target Lulus Sekolah (Juz)</label>
+                                <input type="text" id="inp-target-sekolah" oninput="updateBiodataField('targetSekolahText', this.value)" placeholder="3 juz" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Akumulasi Juz di Sekolah</label>
+                                <input type="text" id="inp-akumulasi-juz" oninput="updateBiodataField('akumulasiJuzText', this.value)" placeholder="1 Juz 0,5 lembar (Juz 29,28)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Pondok (Opsional)</label>
+                                <input type="text" id="inp-santri-guru-pondok" oninput="updateBiodataField('guruPondokName', this.value)" placeholder="Default sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Sekolah (Opsional)</label>
+                                <input type="text" id="inp-santri-guru-sekolah" oninput="updateBiodataField('guruSekolahName', this.value)" placeholder="Default sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN: TAHFIZH, AKUMULASI & DESKRIPSI (7 Kolom) -->
+                <!-- KOLOM KANAN: PENILAIAN TAHSIN (FASIH & SANTUN), TAHFIZH & DESKRIPSI (7 Kolom) -->
                 <div class="lg:col-span-7 space-y-5">
-                    <!-- 4. Penilaian Tahfizh (Kuantitas & Kualitas) -->
+
+                    <!-- 5. Penilaian Tahsin (Elemen Fasih & Santun - Nilai Mutu A/B/C/D) -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                            <div>
+                                <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">5</span>
+                                    Penilaian Tahsin (Capaian Perkembangan Fasih & Santun)
+                                </h2>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Pilih <b>Nilai Mutu (A/B/C/D)</b> pada tiap indikator, maka deskripsi capaian terisi otomatis.</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-semibold text-slate-500">Set Semua Mutu:</span>
+                                <select onchange="if(this.value) setAllTahsinMutu(this.value); this.value='';" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-lime-50 text-lime-900">
+                                    <option value="">- Pilih -</option>
+                                    <option value="A">Semua A</option>
+                                    <option value="B">Semua B</option>
+                                    <option value="C">Semua C</option>
+                                    <option value="D">Semua D</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Input Halaman Jilid 1 -->
+                        <div class="flex flex-wrap items-center gap-2 bg-lime-50/80 border border-lime-200 rounded-xl px-3 py-2">
+                            <label class="text-xs font-bold text-lime-950">Capaian Buku Jilid 1 "Ilman Wa Ruhan" Halaman:</label>
+                            <input type="text" id="inp-jilid-halaman" oninput="updateBiodataField('jilidHalaman', this.value)" placeholder="Contoh: 25 atau ..." class="w-28 rounded-lg border border-lime-400 px-2.5 py-1 text-xs font-bold bg-white">
+                        </div>
+
+                        <div class="overflow-x-auto max-h-[390px] overflow-y-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-xs border-collapse">
+                                <thead class="sticky top-0 z-10">
+                                    <tr class="bg-lime-200 text-slate-900 border-b border-slate-300">
+                                        <th class="p-2 text-left w-20">Elemen</th>
+                                        <th class="p-2 text-left w-36">Lingkup Perkembangan</th>
+                                        <th class="p-2 text-center w-20">Mutu</th>
+                                        <th class="p-2 text-left">Capaian Perkembangan (Otomatis)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tahsin-mutu-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 6. Penilaian Tahfizh (Kuantitas & Kualitas) -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                             <div>
                                 <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">4</span>
+                                    <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">6</span>
                                     Penilaian Tahfizh (Kuantitas & Kualitas Hafalan)
                                 </h2>
                                 <p class="text-[11px] text-slate-500 mt-0.5">Ketik nama surat untuk mengisi otomatis <b>Nomor Surat</b> & <b>Juz</b>.</p>
@@ -369,45 +480,12 @@
                         </div>
                     </div>
 
-                    <!-- 5. Data Akumulasi Sekolah & Penandatangan Khusus Santri -->
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                        <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">5</span>
-                            Akumulasi Hafalan di Sekolah & Guru Halaqah Santri
-                        </h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Target Deskripsi Semester (Lbr)</label>
-                                <input type="number" step="0.25" id="inp-target-desc-sem" oninput="updateBiodataField('targetDescSem', parseFloat(this.value) || 0)" placeholder="2.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Akumulasi Juz di Sekolah</label>
-                                <input type="text" id="inp-akumulasi-juz" oninput="updateBiodataField('akumulasiJuzText', this.value)" placeholder="1 Juz 0,5 lembar (Juz 29,28)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Target Lulus Sekolah (Juz)</label>
-                                <input type="text" id="inp-target-sekolah" oninput="updateBiodataField('targetSekolahText', this.value)" placeholder="3 juz" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Pondok (Opsional Override)</label>
-                                <input type="text" id="inp-santri-guru-pondok" oninput="updateBiodataField('guruPondokName', this.value)" placeholder="Kosongkan untuk pakai default sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Halaqah Sekolah (Opsional Override)</label>
-                                <input type="text" id="inp-santri-guru-sekolah" oninput="updateBiodataField('guruSekolahName', this.value)" placeholder="Kosongkan untuk pakai default sekolah" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 6. Deskripsi Otomatis Kesimpulan Kualitas & Kuantitas -->
+                    <!-- 7. Deskripsi Kesimpulan Hafalan Otomatis -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                             <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">6</span>
-                                <h2 class="font-bold text-sm text-slate-800">Deskripsi Kesimpulan Otomatis</h2>
+                                <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">7</span>
+                                <h2 class="font-bold text-sm text-slate-800">Deskripsi Kesimpulan Hafalan</h2>
                             </div>
                             <div class="flex items-center gap-2">
                                 <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-100 px-2.5 py-1.5 rounded-lg">
@@ -422,7 +500,7 @@
 
                         <div class="space-y-2.5">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Paragraf 1 — Kesimpulan Penerapan Tahsin:</label>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Paragraf 1 — Kesimpulan Penerapan Tahsin (Fasih & Santun):</label>
                                 <textarea id="desc-p1" rows="2" oninput="updateManualDesc(0, this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs leading-relaxed focus:ring-2 focus:ring-emerald-500"></textarea>
                             </div>
                             <div>
@@ -516,7 +594,7 @@
                                 <th class="p-3">Nama Peserta Didik</th>
                                 <th class="p-3">NIS / NISN</th>
                                 <th class="p-3">Kelas</th>
-                                <th class="p-3 text-center">Tahsin</th>
+                                <th class="p-3 text-center">Tahsin (Mutu)</th>
                                 <th class="p-3 text-center">Capaian Hafalan</th>
                                 <th class="p-3 text-center">Tahfizh</th>
                                 <th class="p-3 text-center">Nilai Akhir</th>
@@ -808,7 +886,133 @@
         };
 
         // =========================================================================
-        // 2. DATABASE 114 SURAT AL-QUR'AN (AUTOCOMPLETE NOMOR SURAT & JUZ)
+        // 2. STRUKTUR INDIKATOR TAHSIN (ELEMEN FASIH & SANTUN - SESUAI GAMBAR 1)
+        // =========================================================================
+        const TAHSIN_INDICATORS = [
+            {
+                key: "fasih_tajwid_a",
+                elemen: "Fasih",
+                elemenRowSpan: 4,
+                lingkup: "1. Penguasaan Tajwid",
+                lingkupRowSpan: 3,
+                shortLabel: "1.a Huruf Hijaiyah & Harakat (Jilid 1)"
+            },
+            {
+                key: "fasih_tajwid_b",
+                elemen: null,
+                lingkup: null,
+                shortLabel: "1.b Mad, Aliflam, Sukun, Nun/Mim, Waqof & Washol"
+            },
+            {
+                key: "fasih_tajwid_c",
+                elemen: null,
+                lingkup: null,
+                shortLabel: "1.c Huruf Muqotho'ah & Bacaan Ghorib"
+            },
+            {
+                key: "fasih_kelancaran",
+                elemen: null,
+                lingkup: "2. Kelancaran",
+                lingkupRowSpan: 1,
+                shortLabel: "2. Kelancaran Bacaan & Hafalan Al-Qur'an"
+            },
+            {
+                key: "santun_taat",
+                elemen: "Santun",
+                elemenRowSpan: 7,
+                lingkup: "1. Memiliki sikap taat kepada Allah SWT",
+                lingkupRowSpan: 1,
+                shortLabel: "1. Terbiasa tilawah, muraja'ah & baca terjemahan"
+            },
+            {
+                key: "santun_muliakan_a",
+                elemen: null,
+                lingkup: "2. Memiliki sikap memuliakan Al-Quran",
+                lingkupRowSpan: 4,
+                shortLabel: "2.a Membawa & meletakkan Al-Qur'an dengan benar"
+            },
+            {
+                key: "santun_muliakan_b",
+                elemen: null,
+                lingkup: null,
+                shortLabel: "2.b Terbiasa berwudhu dengan tertib sebelum membaca"
+            },
+            {
+                key: "santun_muliakan_c",
+                elemen: null,
+                lingkup: null,
+                shortLabel: "2.c Berpakaian rapih, bersih & wangi saat pembelajaran"
+            },
+            {
+                key: "santun_muliakan_d",
+                elemen: null,
+                lingkup: null,
+                shortLabel: "2.d Berdo'a & memahami artinya dengan khusyu"
+            },
+            {
+                key: "santun_adab_a",
+                elemen: null,
+                lingkup: "3. Memiliki adab terhadap sesama manusia dan lingkungan",
+                lingkupRowSpan: 2,
+                shortLabel: "3.a Mengucapkan terima kasih, tolong & maaf"
+            },
+            {
+                key: "santun_adab_b",
+                elemen: null,
+                lingkup: null,
+                shortLabel: "3.b Meminta izin saat menggunakan barang milik orang lain"
+            }
+        ];
+
+        function getFirstName(fullName) {
+            if (!fullName) return "Ananda";
+            const parts = fullName.trim().split(/\s+/);
+            return parts[0] || "Ananda";
+        }
+
+        function getMutuPhrase(mutu) {
+            const m = (mutu || "B").toUpperCase();
+            if (m === "A") return { mampu: "sangat mampu", lancar: "sangat lancar dalam", terbiasa: "sangat terbiasa" };
+            if (m === "C") return { mampu: "cukup mampu", lancar: "cukup lancar dalam", terbiasa: "mulai terbiasa" };
+            if (m === "D") return { mampu: "perlu bimbingan untuk mampu", lancar: "perlu bimbingan dalam kelancaran", terbiasa: "perlu dibiasakan untuk" };
+            return { mampu: "mampu", lancar: "lancar dalam", terbiasa: "terbiasa" };
+        }
+
+        function buildTahsinIndicatorText(key, mutu, studentName, jilidHal) {
+            const namaPanggilan = getFirstName(studentName);
+            const p = getMutuPhrase(mutu);
+            const halText = (jilidHal && String(jilidHal).trim()) ? String(jilidHal).trim() : "...";
+
+            switch (key) {
+                case "fasih_tajwid_a":
+                    return `Alhamdulillah ananda ${namaPanggilan} ${p.mampu}:<br>a. membaca huruf-huruf <i>Hijaiyah</i> berharakat <i>Fathah, Kasroh, Dhommah, Fathatain, Kasrotain, Dhommahtain</i>. Dengan capaian buku jilid 1 “Ilman Wa Ruhan halaman ${halText}`;
+                case "fasih_tajwid_b":
+                    return `<i>b.</i> Bacaan <i>Mad, Aliflam Syamsiyah, Aliflam Qomariyah</i>, Bacaan <i>Sukun</i>, Angka Arab, Huruf <i>Waw</i> yang tidak dibaca, dan <i>Mim Sukun, Nun</i> dan <i>Mim</i> Bertasydid, <i>Nun Sukun/Tanwin</i>, Bacaan <i>Ro’, Mad Far’i, Waqof</i> dan <i>Washol</i>`;
+                case "fasih_tajwid_c":
+                    return `c. Huruf <i>Muqotho’ah</i>, serta Bacaan <i>Ghorib</i>, dengan tepat.`;
+                case "fasih_kelancaran":
+                    return `Alhamdulillah ananda ${namaPanggilan} ${p.lancar}:<br>a. Bacaan Al-qur’an<br>b. Hafalan Alqur’an (<i>terlampir</i>)`;
+                case "santun_taat":
+                    return `Alhamdulillah ananda ${namaPanggilan} ${p.terbiasa} tilawah dan mengulang hafalan, serta membaca terjemahan di rumah sesuai jadwal dan target yang telah dibuat sendiri. Semoga ananda semakin semangat dan lebih rajin lagi dalam mengulang bacaan sebagai wujud ketaatan kepada Allah SWT.`;
+                case "santun_muliakan_a":
+                    return `a. Alhamdulillah ananda ${namaPanggilan} ${p.terbiasa} membawa dan meletakkan Al-Qur’an dengan benar: membawanya di dada dengan tangan kanan dan meletakkannya di tempat yang lebih tinggi (bukan di lantai).`;
+                case "santun_muliakan_b":
+                    return `b. Alhamdulillah ananda ${namaPanggilan} ${p.terbiasa} berwudhu dengan tertib sebelum membaca Al-Qur’an tanpa diingatkan.`;
+                case "santun_muliakan_c":
+                    return `c. Alhamdulillah ananda ${namaPanggilan} ${p.terbiasa} berpakaian rapih, bersih dan wangi saat pembelajaran Al Quran (sisir rambut untuk laki-laki).`;
+                case "santun_muliakan_d":
+                    return `d. Alhamdulillah ananda ${namaPanggilan} ${p.terbiasa} berdo’a dan memahami artinya, sebelum pembelajaran Al Qur’an dengan benar dan khusyu, serta menggunakan adab yang baik dalam berdo’a.`;
+                case "santun_adab_a":
+                    return `a. Alhamdulillah Ananda ${namaPanggilan} ${p.terbiasa} mengucapkan kata: Terima kasih, Meminta tolong, dan Meminta maaf, dengan lembut saat pembelajaran Al Qur’an.`;
+                case "santun_adab_b":
+                    return `b. Alhamdulillah ananda ${namaPanggilan} ${p.terbiasa} meminta izin saat menggunakan barang milik orang lain Ketika pembelajaran Al Qur’an.`;
+                default:
+                    return "";
+            }
+        }
+
+        // =========================================================================
+        // 3. DATABASE 114 SURAT AL-QUR'AN (AUTOCOMPLETE NOMOR SURAT & JUZ)
         // =========================================================================
         const QURAN_SURAHS = [
             { no: 1, name: "Al-Fatihah", juz: "1" }, { no: 2, name: "Al-Baqarah", juz: "1-3" },
@@ -872,13 +1076,12 @@
         ];
 
         // =========================================================================
-        // 3. KONSTANTA & DATA AWAL APLIKASI
+        // 4. KONSTANTA & DATA AWAL APLIKASI
         // =========================================================================
-        const STORAGE_KEY = 'erapor_fitrah_insani_db_v5';
+        const STORAGE_KEY = 'erapor_fitrah_insani_db_v6';
         const DRIVE_LOGO_ID = '1JCOo87mW-OXolzXoOPYp-V7z5Ya2IDD_';
         const DRIVE_LOGO_URL = `https://lh3.googleusercontent.com/d/${DRIVE_LOGO_ID}`;
 
-        // SVG Inline Fallback aman CORS untuk html2pdf
         const FALLBACK_LOGO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
                 <circle cx="60" cy="60" r="56" fill="#065f46" stroke="#fbbf24" stroke-width="5"/>
@@ -891,6 +1094,12 @@
             if (imgEl && imgEl.src !== FALLBACK_LOGO_SVG) {
                 imgEl.src = FALLBACK_LOGO_SVG;
             }
+        }
+
+        function createDefaultTahsinMutu() {
+            const obj = {};
+            TAHSIN_INDICATORS.forEach(item => { obj[item.key] = "B"; });
+            return obj;
         }
 
         const DEFAULT_APP_STATE = {
@@ -918,18 +1127,14 @@
             santriList: [
                 {
                     id: "santri_1",
-                    nama: "Hafsa Alzena Solanda",
+                    nama: "Aliya Hafsa Solanda",
                     nis: "1162",
                     nisn: "0171827814",
                     kelas: "VIII Sultan Hasanuddin",
                     semester: "Genap",
                     tahunPelajaran: "2024/2025",
-                    tahsin: [
-                        { id: "t1", materi: "Ghunnah", sumatif: 82, praktik: 85 },
-                        { id: "t2", materi: "Hukum Nun Sukun dan Tanwin", sumatif: 85, praktik: 80 },
-                        { id: "t3", materi: "Hukum Mim Sukun", sumatif: 80, praktik: 87 },
-                        { id: "t4", materi: "Mad Ashli dan Mad Far'i", sumatif: 80, praktik: 80 }
-                    ],
+                    jilidHalaman: "...",
+                    tahsinMutu: createDefaultTahsinMutu(),
                     tahfizh: [
                         { id: "h1", noSurat: "71", namaSurat: "Nuh", ayat: "1-28", juz: "29", lembar: 0.75, tajwid: 75, makhraj: 78, kelancaran: 80 },
                         { id: "h2", noSurat: "70", namaSurat: "Al-Ma'arij", ayat: "1-44", juz: "29", lembar: 0.75, tajwid: 80, makhraj: 80, kelancaran: 87 },
@@ -944,7 +1149,10 @@
                     targetSekolahText: "3 juz",
                     tasmiLabel: "TASMI' Juz 30",
                     tasmiNilai: "83",
-                    sertifNilai: "-",
+                    absensi: {
+                        sekolah: { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 },
+                        pondok: { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 }
+                    },
                     guruPondokName: "",
                     guruSekolahName: "",
                     autoDesc: true,
@@ -965,7 +1173,7 @@
         let selectedArchiveSantriId = null;
 
         // =========================================================================
-        // 4. INISIALISASI APLIKASI & AUTO-CONNECT FIREBASE
+        // 5. INISIALISASI APLIKASI & AUTO-CONNECT FIREBASE
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             populateSurahDatalist();
@@ -978,6 +1186,24 @@
             const dl = document.getElementById('quran-surah-datalist');
             if (!dl) return;
             dl.innerHTML = QURAN_SURAHS.map(s => `<option value="${s.name}">QS. ${s.no}: ${s.name} (Juz ${s.juz})</option>`).join('');
+        }
+
+        function ensureSantriStructure(s) {
+            if (!s.tahsinMutu || typeof s.tahsinMutu !== 'object') {
+                s.tahsinMutu = createDefaultTahsinMutu();
+            }
+            TAHSIN_INDICATORS.forEach(item => {
+                if (!s.tahsinMutu[item.key]) s.tahsinMutu[item.key] = "B";
+            });
+            if (!s.absensi || typeof s.absensi !== 'object') {
+                s.absensi = {
+                    sekolah: { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 },
+                    pondok: { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 }
+                };
+            }
+            if (!s.absensi.sekolah) s.absensi.sekolah = { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 };
+            if (!s.absensi.pondok) s.absensi.pondok = { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 };
+            return s;
         }
 
         function loadLocalState() {
@@ -1002,6 +1228,7 @@
             }
 
             appState.santriList.forEach(s => {
+                ensureSantriStructure(s);
                 if (s.autoDesc !== false) {
                     s.deskripsi = generateAutoDescription(s);
                 }
@@ -1009,7 +1236,8 @@
         }
 
         function getActiveSantri() {
-            return appState.santriList.find(s => s.id === appState.activeSantriId) || appState.santriList[0];
+            const s = appState.santriList.find(x => x.id === appState.activeSantriId) || appState.santriList[0];
+            return s ? ensureSantriStructure(s) : null;
         }
 
         function saveState(syncCloud = true, specificSantri = null) {
@@ -1050,32 +1278,29 @@
         }
 
         // =========================================================================
-        // 5. KONEKSI FIREBASE OTOMATIS & REAL-TIME LISTENERS
+        // 6. KONEKSI FIREBASE OTOMATIS & REAL-TIME LISTENERS
         // =========================================================================
         function initEmbeddedFirebase() {
             try {
                 if (!firebase.apps || firebase.apps.length === 0) {
                     firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
                 }
-                // Coba login anonim di latar belakang (opsional jika rules membutuhkan auth)
                 firebase.auth().signInAnonymously().catch(() => {});
 
                 dbFirestore = firebase.firestore();
                 isCloudActive = true;
                 setCloudBadge('online');
 
-                // Listener 1: Data Santri Real-Time
                 dbFirestore.collection('erapor_santri').onSnapshot(snapshot => {
                     cloudPermissionError = false;
                     setCloudBadge('online');
                     if (snapshot.empty) {
-                        // Jika database cloud masih kosong pertama kali, unggah data awal
                         pushAllLocalToCloud(true);
                         return;
                     }
                     isRemoteSyncing = true;
                     snapshot.docChanges().forEach(change => {
-                        const data = change.doc.data();
+                        const data = ensureSantriStructure(change.doc.data());
                         if (change.type === 'removed') {
                             appState.santriList = appState.santriList.filter(x => x.id !== data.id);
                         } else {
@@ -1098,7 +1323,6 @@
                     }
                 });
 
-                // Listener 2: Pengaturan Sekolah & Guru
                 dbFirestore.collection('erapor_meta').doc('school_config').onSnapshot(docSnap => {
                     if (!docSnap.exists) return;
                     const meta = docSnap.data();
@@ -1110,7 +1334,6 @@
                     isRemoteSyncing = false;
                 }, () => {});
 
-                // Listener 3: Arsip Semester
                 dbFirestore.collection('erapor_archives').onSnapshot(snapshot => {
                     isRemoteSyncing = true;
                     const list = [];
@@ -1215,19 +1438,38 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 6. KALKULASI NILAI & DESKRIPSI KESIMPULAN OTOMATIS
+        // 7. KALKULASI NILAI & DESKRIPSI KESIMPULAN OTOMATIS
         // =========================================================================
-        function calculateSantriScores(s) {
-            const tahsinRows = (s.tahsin || []).map(row => {
-                const sum = Number(row.sumatif) || 0;
-                const pra = Number(row.praktik) || 0;
-                const akhir = Math.round((sum + pra) / 2);
-                return { ...row, akhir };
-            });
-            const nilaiTahsin = tahsinRows.length > 0
-                ? Math.round(tahsinRows.reduce((acc, r) => acc + r.akhir, 0) / tahsinRows.length)
-                : 0;
+        function mutuToScore(mutu) {
+            const m = (mutu || "B").toUpperCase();
+            if (m === "A") return 95;
+            if (m === "B") return 85;
+            if (m === "C") return 75;
+            return 65;
+        }
 
+        function scoreToMutu(score) {
+            if (score >= 90) return "A";
+            if (score >= 80) return "B";
+            if (score >= 70) return "C";
+            return "D";
+        }
+
+        function calculateSantriScores(s) {
+            ensureSantriStructure(s);
+
+            // 1. Tahsin (Berdasarkan 11 Indikator Fasih & Santun)
+            const mutuList = TAHSIN_INDICATORS.map(item => (s.tahsinMutu[item.key] || "B").toUpperCase());
+            const nilaiTahsin = Math.round(mutuList.reduce((acc, m) => acc + mutuToScore(m), 0) / mutuList.length);
+            const mutuTahsin = scoreToMutu(nilaiTahsin);
+
+            // Hitung rata-rata khusus elemen Fasih & Santun
+            const fasihKeys = TAHSIN_INDICATORS.filter(i => i.elemen === "Fasih" || i.key.startsWith("fasih_")).map(i => i.key);
+            const santunKeys = TAHSIN_INDICATORS.filter(i => i.elemen === "Santun" || i.key.startsWith("santun_")).map(i => i.key);
+            const fasihAvg = Math.round(fasihKeys.reduce((acc, k) => acc + mutuToScore(s.tahsinMutu[k]), 0) / fasihKeys.length);
+            const santunAvg = Math.round(santunKeys.reduce((acc, k) => acc + mutuToScore(s.tahsinMutu[k]), 0) / santunKeys.length);
+
+            // 2. Tahfizh
             const tahfizhRows = (s.tahfizh || []).map(row => {
                 const tj = Number(row.tajwid) || 0;
                 const mk = Number(row.makhraj) || 0;
@@ -1271,8 +1513,10 @@ service cloud.firestore {
             const nilaiAkhir = Math.round((nilaiTahsin + nilaiTahfizh) / 2);
 
             return {
-                tahsinRows,
                 nilaiTahsin,
+                mutuTahsin,
+                fasihMutu: scoreToMutu(fasihAvg),
+                santunMutu: scoreToMutu(santunAvg),
                 tahfizhRows,
                 jumlahLembar,
                 targetLembar,
@@ -1293,25 +1537,19 @@ service cloud.firestore {
 
         function generateAutoDescription(s) {
             const c = calculateSantriScores(s);
+            const namaPanggilan = getFirstName(s.nama);
 
-            // Paragraf 1: Kesimpulan Tahsin
-            const materiList = (s.tahsin || []).map(t => t.materi.toLowerCase()).filter(Boolean);
-            let materiText = "kaidah ilmu tajwid dasar";
-            if (materiList.length === 1) {
-                materiText = materiList[0];
-            } else if (materiList.length === 2) {
-                materiText = `${materiList[0]} dan ${materiList[1]}`;
-            } else if (materiList.length > 2) {
-                const last = materiList[materiList.length - 1];
-                const rest = materiList.slice(0, -1).join(', ');
-                materiText = `${rest}, serta ${last}`;
-            }
+            // Paragraf 1: Kesimpulan Tahsin (Fasih & Santun)
+            let ketFasih = "baik dalam penguasaan tajwid dan kelancaran bacaan Al-Qur'an";
+            if (c.fasihMutu === "A") ketFasih = "sangat baik dalam penguasaan tajwid serta kelancaran bacaan Al-Qur'an";
+            else if (c.fasihMutu === "C") ketFasih = "cukup baik dalam penguasaan tajwid dan kelancaran bacaan Al-Qur'an";
+            else if (c.fasihMutu === "D") ketFasih = "perlu bimbingan lebih lanjut pada penguasaan tajwid dan kelancaran bacaan";
 
-            let predikatTahsin = "sudah dapat memahami dan menerapkan bacaan";
-            if (c.nilaiTahsin >= 90) predikatTahsin = "sangat baik dalam memahami dan menerapkan bacaan";
-            else if (c.nilaiTahsin < 75) predikatTahsin = "perlu bimbingan lebih lanjut dalam memahami dan menerapkan bacaan";
+            let ketSantun = "terbiasa menerapkan adab memuliakan Al-Qur'an serta bersikap santun selama pembelajaran";
+            if (c.santunMutu === "A") ketSantun = "sangat konsisten menerapkan adab memuliakan Al-Qur'an serta bersikap santun selama pembelajaran";
+            else if (c.santunMutu === "C") ketSantun = "mulai terbiasa menerapkan adab memuliakan Al-Qur'an selama pembelajaran";
 
-            const p1 = `Ananda ${predikatTahsin} ${materiText} (Nilai Tahsin: ${c.nilaiTahsin}).`;
+            const p1 = `Alhamdulillah ananda ${namaPanggilan} menunjukkan capaian ${ketFasih} (Mutu Fasih: ${c.fasihMutu}), serta ${ketSantun} (Mutu Santun: ${c.santunMutu}).`;
 
             // Paragraf 2: Kesimpulan Kuantitas & Kualitas Hafalan Semester
             const semName = (s.semester || "Genap").toLowerCase();
@@ -1336,7 +1574,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 7. RENDER FORM INPUT & INTERAKSI REAL-TIME
+        // 8. RENDER FORM INPUT & INTERAKSI REAL-TIME
         // =========================================================================
         function renderAll() {
             document.getElementById('nav-school-name').textContent = appState.school.name;
@@ -1398,8 +1636,21 @@ service cloud.firestore {
 
             document.getElementById('inp-tasmi-label').value = s.tasmiLabel || "TASMI' Juz 30";
             document.getElementById('inp-tasmi-nilai').value = s.tasmiNilai || "-";
-            document.getElementById('inp-sertif-nilai').value = s.sertifNilai || "-";
 
+            // Absensi Sekolah & Pondok
+            document.getElementById('abs-sch-total').value = s.absensi.sekolah.total ?? 80;
+            document.getElementById('abs-sch-hadir').value = s.absensi.sekolah.hadir ?? 80;
+            document.getElementById('abs-sch-izin').value = s.absensi.sekolah.izin ?? 0;
+            document.getElementById('abs-sch-sakit').value = s.absensi.sekolah.sakit ?? 0;
+            document.getElementById('abs-sch-alpa').value = s.absensi.sekolah.alpa ?? 0;
+
+            document.getElementById('abs-pnd-total').value = s.absensi.pondok.total ?? 80;
+            document.getElementById('abs-pnd-hadir').value = s.absensi.pondok.hadir ?? 80;
+            document.getElementById('abs-pnd-izin').value = s.absensi.pondok.izin ?? 0;
+            document.getElementById('abs-pnd-sakit').value = s.absensi.pondok.sakit ?? 0;
+            document.getElementById('abs-pnd-alpa').value = s.absensi.pondok.alpa ?? 0;
+
+            document.getElementById('inp-jilid-halaman').value = s.jilidHalaman || "...";
             document.getElementById('inp-target-lembar').value = s.targetLembar ?? 5;
             document.getElementById('inp-override-kuantitas').value = s.overrideKuantitas ?? "";
             document.getElementById('inp-target-desc-sem').value = s.targetDescSem ?? 2.5;
@@ -1412,28 +1663,8 @@ service cloud.firestore {
                 document.getElementById('last-edited-badge').textContent = `Diisi: ${s.updatedBy}`;
             }
 
-            // Render Tabel Tahsin Input
-            const tahsinBody = document.getElementById('tahsin-input-tbody');
-            tahsinBody.innerHTML = (s.tahsin || []).map((row, idx) => {
-                const akhir = Math.round(((Number(row.sumatif) || 0) + (Number(row.praktik) || 0)) / 2);
-                return `
-                    <tr>
-                        <td class="p-1.5">
-                            <input type="text" value="${row.materi}" oninput="updateTahsinCell(${idx}, 'materi', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs">
-                        </td>
-                        <td class="p-1.5">
-                            <input type="number" min="0" max="100" value="${row.sumatif}" oninput="updateTahsinCell(${idx}, 'sumatif', this.value)" class="w-full rounded-lg border border-slate-300 px-1.5 py-1 text-xs text-center font-semibold">
-                        </td>
-                        <td class="p-1.5">
-                            <input type="number" min="0" max="100" value="${row.praktik}" oninput="updateTahsinCell(${idx}, 'praktik', this.value)" class="w-full rounded-lg border border-slate-300 px-1.5 py-1 text-xs text-center font-semibold">
-                        </td>
-                        <td class="p-1.5 text-center font-extrabold text-slate-800" id="tahsin-row-akhir-${idx}">${akhir}</td>
-                        <td class="p-1.5 text-center">
-                            <button onclick="removeTahsinRow(${idx})" class="text-rose-500 hover:text-rose-700 p-1" title="Hapus Baris"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            // Render Tabel Tahsin Mutu (Fasih & Santun)
+            renderTahsinMutuFormTable(s);
 
             // Render Tabel Tahfizh Input
             const tahfizhBody = document.getElementById('tahfizh-input-tbody');
@@ -1477,16 +1708,80 @@ service cloud.firestore {
             refreshLiveCalculationAndDesc();
         }
 
+        function renderTahsinMutuFormTable(s) {
+            const tbody = document.getElementById('tahsin-mutu-tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = TAHSIN_INDICATORS.map(item => {
+                const curVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
+                const autoText = buildTahsinIndicatorText(item.key, curVal, s.nama, s.jilidHalaman);
+
+                const elemenTd = item.elemen
+                    ? `<td rowspan="${item.elemenRowSpan}" class="p-2 font-bold text-slate-800 bg-slate-50 align-top border-r border-slate-200">${item.elemen}</td>`
+                    : '';
+                const lingkupTd = item.lingkup
+                    ? `<td rowspan="${item.lingkupRowSpan}" class="p-2 font-semibold text-slate-700 align-top border-r border-slate-200">${item.lingkup}</td>`
+                    : '';
+
+                return `
+                    <tr class="hover:bg-lime-50/40">
+                        ${elemenTd}
+                        ${lingkupTd}
+                        <td class="p-1.5 text-center align-top border-r border-slate-200">
+                            <select onchange="updateTahsinMutu('${item.key}', this.value)" class="rounded-lg border border-lime-400 px-2 py-1 text-xs font-extrabold bg-white text-slate-900 focus:ring-2 focus:ring-emerald-500">
+                                <option value="A" ${curVal === 'A' ? 'selected' : ''}>A</option>
+                                <option value="B" ${curVal === 'B' ? 'selected' : ''}>B</option>
+                                <option value="C" ${curVal === 'C' ? 'selected' : ''}>C</option>
+                                <option value="D" ${curVal === 'D' ? 'selected' : ''}>D</option>
+                            </select>
+                        </td>
+                        <td class="p-2 text-[11px] leading-snug text-slate-700" id="mutu-desc-${item.key}">${autoText}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateTahsinMutu(key, val) {
+            const s = getActiveSantri();
+            if (!s) return;
+            s.tahsinMutu[key] = val;
+            const descCell = document.getElementById(`mutu-desc-${key}`);
+            if (descCell) {
+                descCell.innerHTML = buildTahsinIndicatorText(key, val, s.nama, s.jilidHalaman);
+            }
+            stampSantriEditor(s);
+            refreshLiveCalculationAndDesc();
+            saveState(true, s);
+        }
+
+        function setAllTahsinMutu(val) {
+            const s = getActiveSantri();
+            if (!s) return;
+            TAHSIN_INDICATORS.forEach(item => { s.tahsinMutu[item.key] = val; });
+            stampSantriEditor(s);
+            renderTahsinMutuFormTable(s);
+            refreshLiveCalculationAndDesc();
+            saveState(true, s);
+            showToast(`Semua indikator Tahsin diatur ke Mutu ${val}!`);
+        }
+
+        function updateAttendanceField(sessionType, field, val) {
+            const s = getActiveSantri();
+            if (!s) return;
+            s.absensi[sessionType][field] = Number(val) || 0;
+            stampSantriEditor(s);
+            saveState(true, s);
+        }
+
         function refreshLiveCalculationAndDesc() {
             const s = getActiveSantri();
             if (!s) return;
             const c = calculateSantriScores(s);
 
-            document.getElementById('live-nilai-tahsin').textContent = c.nilaiTahsin;
+            document.getElementById('live-nilai-tahsin').textContent = `${c.mutuTahsin} (${c.nilaiTahsin})`;
             document.getElementById('live-nilai-tahfizh').textContent = c.nilaiTahfizh;
             document.getElementById('live-nilai-akhir').textContent = c.nilaiAkhir;
 
-            document.getElementById('form-total-tahsin').textContent = c.nilaiTahsin;
             document.getElementById('form-jumlah-lembar').textContent = `${c.jumlahLembar} lbr`;
             document.getElementById('form-persentase-capaian').textContent = `${c.persentaseCapaian}%`;
             document.getElementById('form-nilai-kuantitas').textContent = c.nilaiKuantitas;
@@ -1513,6 +1808,9 @@ service cloud.firestore {
             if (!s) return;
             s[field] = value;
             stampSantriEditor(s);
+            if (field === 'nama' || field === 'jilidHalaman') {
+                renderTahsinMutuFormTable(s);
+            }
             refreshLiveCalculationAndDesc();
             saveState(true, s);
             if (field === 'nama' || field === 'kelas') renderSantriDropdowns();
@@ -1524,36 +1822,6 @@ service cloud.firestore {
             s.overrideKuantitas = val === "" ? null : Number(val);
             stampSantriEditor(s);
             refreshLiveCalculationAndDesc();
-            saveState(true, s);
-        }
-
-        function updateTahsinCell(idx, key, val) {
-            const s = getActiveSantri();
-            if (!s || !s.tahsin[idx]) return;
-            s.tahsin[idx][key] = key === 'materi' ? val : (Number(val) || 0);
-            const akhir = Math.round(((Number(s.tahsin[idx].sumatif) || 0) + (Number(s.tahsin[idx].praktik) || 0)) / 2);
-            const cell = document.getElementById(`tahsin-row-akhir-${idx}`);
-            if (cell) cell.textContent = akhir;
-            stampSantriEditor(s);
-            refreshLiveCalculationAndDesc();
-            saveState(true, s);
-        }
-
-        function addTahsinRow() {
-            const s = getActiveSantri();
-            if (!s) return;
-            s.tahsin.push({ id: "t_" + Date.now(), materi: "Materi Baru", sumatif: 80, praktik: 80 });
-            stampSantriEditor(s);
-            renderInputWorkspace();
-            saveState(true, s);
-        }
-
-        function removeTahsinRow(idx) {
-            const s = getActiveSantri();
-            if (!s) return;
-            s.tahsin.splice(idx, 1);
-            stampSantriEditor(s);
-            renderInputWorkspace();
             saveState(true, s);
         }
 
@@ -1655,9 +1923,10 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 8. TEMPLATE CETAK RAPOR A4 PRESISI (SESUAI GAMBAR CONTOH + 3 TTD)
+        // 9. TEMPLATE CETAK RAPOR A4 PRESISI (SESUAI GAMBAR 1 & 2, TANPA SERTIF)
         // =========================================================================
         function buildRaporHTML(s, schoolOverride = null) {
+            ensureSantriStructure(s);
             const sch = schoolOverride || appState.school;
             const c = calculateSantriScores(s);
             const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
@@ -1667,120 +1936,133 @@ service cloud.firestore {
             const sekolahName = (s.guruSekolahName && s.guruSekolahName.trim()) ? s.guruSekolahName.trim() : (sch.guruSekolahName || "Guru Halaqah Sekolah");
             const sekolahNik = (s.guruSekolahName && s.guruSekolahName.trim()) ? "" : (sch.guruSekolahNik || "");
 
-            const tahsinRowsHTML = c.tahsinRows.map((r, i) => `
+            // Render Baris Tabel Tahsin (Elemen Fasih & Santun Sesuai Gambar 1)
+            const tahsinMutuRowsHTML = TAHSIN_INDICATORS.map(item => {
+                const mutuVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
+                const capaianText = buildTahsinIndicatorText(item.key, mutuVal, s.nama, s.jilidHalaman);
+
+                const elemenCell = item.elemen
+                    ? `<td rowspan="${item.elemenRowSpan}" style="vertical-align:top; font-weight:bold; width:56px;">${item.elemen}</td>`
+                    : '';
+                const lingkupCell = item.lingkup
+                    ? `<td rowspan="${item.lingkupRowSpan}" style="vertical-align:top; width:115px;">${item.lingkup}</td>`
+                    : '';
+
+                return `
+                    <tr>
+                        ${elemenCell}
+                        ${lingkupCell}
+                        <td style="text-align:center; vertical-align:top; width:46px; font-weight:bold;">${mutuVal}</td>
+                        <td style="text-align:justify; vertical-align:top; line-height:1.25;">${capaianText}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Render Baris Tabel Tahfizh
+            const tahfizhRowsHTML = c.tahfizhRows.map((r, i) => `
                 <tr>
-                    <td style="text-align:center; width:30px;">${i + 1}</td>
-                    <td style="text-align:left;">${r.materi}</td>
-                    <td style="text-align:center; width:75px;">${r.sumatif}</td>
-                    <td style="text-align:center; width:75px;">${r.praktik}</td>
-                    <td style="text-align:center; width:85px;">${r.akhir}</td>
+                    <td style="text-align:center; width:24px;">${i + 1}</td>
+                    <td style="text-align:center; width:44px;">${r.noSurat || "-"}</td>
+                    <td style="text-align:left;">${r.namaSurat || "-"}</td>
+                    <td style="text-align:center; width:48px;">${r.ayat || "-"}</td>
+                    <td style="text-align:center; width:30px;">${r.juz || "-"}</td>
+                    <td style="text-align:center; width:52px;">${r.lembar}</td>
+                    <td style="text-align:center; width:50px;">${r.tajwid}</td>
+                    <td style="text-align:center; width:52px;">${r.makhraj}</td>
+                    <td style="text-align:center; width:62px;">${r.kelancaran}</td>
+                    <td style="text-align:center; width:48px;">${r.nilai}</td>
                 </tr>
             `).join('');
 
-            const tahfizhRowsHTML = c.tahfizhRows.map((r, i) => `
-                <tr>
-                    <td style="text-align:center; width:26px;">${i + 1}</td>
-                    <td style="text-align:center; width:48px;">${r.noSurat || "-"}</td>
-                    <td style="text-align:left;">${r.namaSurat || "-"}</td>
-                    <td style="text-align:center; width:52px;">${r.ayat || "-"}</td>
-                    <td style="text-align:center; width:34px;">${r.juz || "-"}</td>
-                    <td style="text-align:center; width:56px;">${r.lembar}</td>
-                    <td style="text-align:center; width:55px;">${r.tajwid}</td>
-                    <td style="text-align:center; width:58px;">${r.makhraj}</td>
-                    <td style="text-align:center; width:68px;">${r.kelancaran}</td>
-                    <td style="text-align:center; width:52px;">${r.nilai}</td>
-                </tr>
-            `).join('');
+            const absSch = s.absensi.sekolah;
+            const absPnd = s.absensi.pondok;
 
             return `
                 <div class="rapor-sheet">
                     <!-- KOP SURAT -->
-                    <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:3px double #000; padding-bottom:6px; margin-bottom:8px; gap:8px;">
-                        <img src="${sch.logoLeft || DRIVE_LOGO_URL}" onerror="applySvgFallback(this)" style="width:62px; height:62px; object-fit:contain;" alt="Logo Kiri">
+                    <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:3px double #000; padding-bottom:5px; margin-bottom:6px; gap:8px;">
+                        <img src="${sch.logoLeft || DRIVE_LOGO_URL}" onerror="applySvgFallback(this)" style="width:56px; height:56px; object-fit:contain;" alt="Logo Kiri">
                         <div style="text-align:center; flex:1;">
-                            <div style="font-size:20px; font-weight:bold; color:#1e3a8a; letter-spacing:0.3px; line-height:1.15;">${sch.name}</div>
-                            <div style="font-size:10.5px; color:#1e3a8a; font-weight:bold; margin-top:2px;">${sch.address}</div>
+                            <div style="font-size:18px; font-weight:bold; color:#1e3a8a; letter-spacing:0.3px; line-height:1.15;">${sch.name}</div>
+                            <div style="font-size:10px; color:#1e3a8a; font-weight:bold; margin-top:2px;">${sch.address}</div>
                         </div>
-                        <img src="${sch.logoRight || sch.logoLeft || DRIVE_LOGO_URL}" onerror="applySvgFallback(this)" style="width:62px; height:62px; object-fit:contain;" alt="Logo Kanan">
+                        <img src="${sch.logoRight || sch.logoLeft || DRIVE_LOGO_URL}" onerror="applySvgFallback(this)" style="width:56px; height:56px; object-fit:contain;" alt="Logo Kanan">
                     </div>
 
                     <!-- JUDUL LAPORAN -->
-                    <div style="text-align:center; font-weight:bold; font-size:13px; margin-bottom:10px; letter-spacing:0.3px;">
+                    <div style="text-align:center; font-weight:bold; font-size:12px; margin-bottom:7px; letter-spacing:0.3px;">
                         ${sch.reportTitle}
                     </div>
 
                     <!-- BIODATA 2 KOLOM -->
-                    <table style="width:100%; font-size:11.5px; font-weight:bold; margin-bottom:10px; border-collapse:collapse;">
+                    <table style="width:100%; font-size:10.5px; font-weight:bold; margin-bottom:7px; border-collapse:collapse;">
                         <tr>
-                            <td style="width:23%; padding:1.5px 0;">Nama Peserta Didik</td>
-                            <td style="width:2%; padding:1.5px 0;">:</td>
-                            <td style="width:33%; padding:1.5px 0;">${s.nama}</td>
-                            <td style="width:17%; padding:1.5px 0;">Kelas</td>
-                            <td style="width:2%; padding:1.5px 0;">:</td>
-                            <td style="width:23%; padding:1.5px 0;">${s.kelas}</td>
+                            <td style="width:23%; padding:1px 0;">Nama Peserta Didik</td>
+                            <td style="width:2%; padding:1px 0;">:</td>
+                            <td style="width:33%; padding:1px 0;">${s.nama}</td>
+                            <td style="width:17%; padding:1px 0;">Kelas</td>
+                            <td style="width:2%; padding:1px 0;">:</td>
+                            <td style="width:23%; padding:1px 0;">${s.kelas}</td>
                         </tr>
                         <tr>
-                            <td style="padding:1.5px 0;">Nomor Induk Siswa</td>
-                            <td style="padding:1.5px 0;">:</td>
-                            <td style="padding:1.5px 0;">${s.nis}</td>
-                            <td style="padding:1.5px 0;">Semester</td>
-                            <td style="padding:1.5px 0;">:</td>
-                            <td style="padding:1.5px 0;">${s.semester}</td>
+                            <td style="padding:1px 0;">Nomor Induk Siswa</td>
+                            <td style="padding:1px 0;">:</td>
+                            <td style="padding:1px 0;">${s.nis}</td>
+                            <td style="padding:1px 0;">Semester</td>
+                            <td style="padding:1px 0;">:</td>
+                            <td style="padding:1px 0;">${s.semester}</td>
                         </tr>
                         <tr>
-                            <td style="padding:1.5px 0;">Nomor Induk Siswa Nasional</td>
-                            <td style="padding:1.5px 0;">:</td>
-                            <td style="padding:1.5px 0;">${s.nisn}</td>
-                            <td style="padding:1.5px 0;">Tahun Pelajaran</td>
-                            <td style="padding:1.5px 0;">:</td>
-                            <td style="padding:1.5px 0;">${s.tahunPelajaran}</td>
+                            <td style="padding:1px 0;">Nomor Induk Siswa Nasional</td>
+                            <td style="padding:1px 0;">:</td>
+                            <td style="padding:1px 0;">${s.nisn}</td>
+                            <td style="padding:1px 0;">Tahun Pelajaran</td>
+                            <td style="padding:1px 0;">:</td>
+                            <td style="padding:1px 0;">${s.tahunPelajaran}</td>
                         </tr>
                     </table>
 
-                    <!-- TABEL TAHSIN -->
-                    <table class="rapor-table" style="margin-bottom:10px;">
+                    <!-- TABEL TAHSIN (ELEMEN FASIH & SANTUN SESUAI GAMBAR 1) -->
+                    <table class="rapor-table" style="margin-bottom:7px;">
                         <thead>
-                            <tr>
-                                <th colspan="5" style="font-size:12px; padding:3px;">TAHSIN</th>
-                            </tr>
-                            <tr>
-                                <th style="width:30px;">No</th>
-                                <th>Materi</th>
-                                <th style="width:75px;">Sumatif</th>
-                                <th style="width:75px;">Praktik</th>
-                                <th style="width:85px;">Nilai Akhir</th>
+                            <tr class="bg-rapor-green">
+                                <th class="bg-rapor-green" style="width:56px;">Elemen</th>
+                                <th class="bg-rapor-green" style="width:115px;">Lingkup<br>Perkembangan</th>
+                                <th class="bg-rapor-green" style="width:46px;">Nilai<br>Mutu</th>
+                                <th class="bg-rapor-green">Capaian Perkembangan</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${tahsinRowsHTML || '<tr><td colspan="5" style="text-align:center;">Belum ada data materi tahsin</td></tr>'}
+                            ${tahsinMutuRowsHTML}
                             <tr class="bg-rapor-yellow">
-                                <td colspan="4" style="text-align:center; font-weight:bold; font-size:12px;">NILAI TAHSIN</td>
-                                <td style="text-align:center; font-weight:bold; font-size:12px;">${c.nilaiTahsin}</td>
+                                <td colspan="2" style="text-align:center; font-weight:bold;">NILAI RATA-RATA TAHSIN</td>
+                                <td style="text-align:center; font-weight:bold;">${c.mutuTahsin}</td>
+                                <td style="font-weight:bold;">Skor Konversi Tahsin: ${c.nilaiTahsin}</td>
                             </tr>
                         </tbody>
                     </table>
 
                     <!-- TABEL TAHFIZH -->
-                    <table class="rapor-table" style="margin-bottom:10px;">
+                    <table class="rapor-table" style="margin-bottom:7px;">
                         <thead>
                             <tr>
-                                <th colspan="10" style="font-size:12px; padding:3px;">TAHFIZH</th>
+                                <th colspan="10" style="font-size:11px; padding:2.5px;">TAHFIZH</th>
                             </tr>
                             <tr>
                                 <th colspan="6">Kuantitas Hafalan</th>
                                 <th colspan="4">Kualitas Hafalan</th>
                             </tr>
                             <tr>
-                                <th style="width:26px;">No</th>
-                                <th style="width:48px;">Nomor<br>Surat</th>
+                                <th style="width:24px;">No</th>
+                                <th style="width:44px;">Nomor<br>Surat</th>
                                 <th>Nama Surat</th>
-                                <th style="width:52px;">Ayat</th>
-                                <th style="width:34px;">Juz</th>
-                                <th style="width:56px;">Jumlah<br>Lembar</th>
-                                <th style="width:55px;">Tajwid</th>
-                                <th style="width:58px;">Makhraj</th>
-                                <th style="width:68px;">Kelancaran</th>
-                                <th style="width:52px;">Nilai</th>
+                                <th style="width:48px;">Ayat</th>
+                                <th style="width:30px;">Juz</th>
+                                <th style="width:52px;">Jumlah<br>Lembar</th>
+                                <th style="width:50px;">Tajwid</th>
+                                <th style="width:52px;">Makhraj</th>
+                                <th style="width:62px;">Kelancaran</th>
+                                <th style="width:48px;">Nilai</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1788,8 +2070,8 @@ service cloud.firestore {
                             <tr>
                                 <td colspan="5" style="text-align:center; font-weight:bold;">Jumlah Capaian (Lembar)</td>
                                 <td style="text-align:center; font-weight:bold;">${c.jumlahLembar}</td>
-                                <td colspan="3" rowspan="4" style="text-align:center; font-weight:bold; font-size:12px;">Nilai Kualitas Hafalan</td>
-                                <td rowspan="4" style="text-align:center; font-weight:bold; font-size:12px;">${c.nilaiKualitas}</td>
+                                <td colspan="3" rowspan="4" style="text-align:center; font-weight:bold;">Nilai Kualitas Hafalan</td>
+                                <td rowspan="4" style="text-align:center; font-weight:bold;">${c.nilaiKualitas}</td>
                             </tr>
                             <tr>
                                 <td colspan="5" style="text-align:center; font-weight:bold;">Target Capaian (Lembar)</td>
@@ -1804,75 +2086,113 @@ service cloud.firestore {
                                 <td style="text-align:center; font-weight:bold;">${c.nilaiKuantitas}</td>
                             </tr>
                             <tr class="bg-rapor-yellow">
-                                <td colspan="9" style="text-align:center; font-weight:bold; font-size:12px;">NILAI TAHFIZH</td>
-                                <td style="text-align:center; font-weight:bold; font-size:12px;">${c.nilaiTahfizh}</td>
+                                <td colspan="9" style="text-align:center; font-weight:bold;">NILAI TAHFIZH</td>
+                                <td style="text-align:center; font-weight:bold;">${c.nilaiTahfizh}</td>
                             </tr>
                             <tr class="bg-rapor-orange">
-                                <td colspan="9" style="text-align:center; font-weight:bold; font-size:12.5px; padding:4px;">NILAI AKHIR TAHSIN TAHFIZH</td>
-                                <td style="text-align:center; font-weight:bold; font-size:12.5px; padding:4px;">${c.nilaiAkhir}</td>
+                                <td colspan="9" style="text-align:center; font-weight:bold; font-size:11px; padding:3px;">NILAI AKHIR TAHSIN TAHFIZH</td>
+                                <td style="text-align:center; font-weight:bold; font-size:11px; padding:3px;">${c.nilaiAkhir}</td>
                             </tr>
                         </tbody>
                     </table>
 
-                    <!-- KOTAK TASMI' & SERTIF -->
-                    <div style="display:flex; justify-content:space-between; gap:24px; margin-bottom:10px;">
+                    <!-- KOTAK TASMI' (KOLOM SERTIF DIHAPUS) -->
+                    <div style="margin-bottom:7px;">
                         <table class="rapor-table" style="width:45%;">
                             <thead>
-                                <tr><th style="font-size:11.5px;">${s.tasmiLabel || "TASMI' Juz 30"}</th></tr>
+                                <tr><th style="font-size:10.5px;">${s.tasmiLabel || "TASMI' Juz 30"}</th></tr>
                             </thead>
                             <tbody>
-                                <tr><td style="text-align:center; padding:8px; font-weight:bold; font-size:12px;">${s.tasmiNilai || "-"}</td></tr>
-                            </tbody>
-                        </table>
-                        <table class="rapor-table" style="width:45%;">
-                            <thead>
-                                <tr><th style="font-size:11.5px;">SERTIF</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td style="text-align:center; padding:8px; font-weight:bold; font-size:12px;">${s.sertifNilai || "-"}</td></tr>
+                                <tr><td style="text-align:center; padding:5px; font-weight:bold; font-size:11.5px;">${s.tasmiNilai || "-"}</td></tr>
                             </tbody>
                         </table>
                     </div>
 
                     <!-- KOTAK DESKRIPSI -->
-                    <table class="rapor-table" style="margin-bottom:12px;">
+                    <table class="rapor-table" style="margin-bottom:7px;">
                         <thead>
                             <tr>
-                                <th style="font-size:12px; padding:3px;">DESKRIPSI</th>
+                                <th style="font-size:11px; padding:2.5px;">DESKRIPSI</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td style="padding:7px 9px; text-align:justify; line-height:1.42; font-size:11.5px;">
-                                    <p style="margin:0 0 5px 0;">${desc[0] || ""}</p>
-                                    <p style="margin:0 0 5px 0;">${desc[1] || ""}</p>
+                                <td style="padding:5px 8px; text-align:justify; line-height:1.35; font-size:10.5px;">
+                                    <p style="margin:0 0 4px 0;">${desc[0] || ""}</p>
+                                    <p style="margin:0 0 4px 0;">${desc[1] || ""}</p>
                                     <p style="margin:0;">${desc[2] || ""}</p>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
 
+                    <!-- TABEL ABSENSI KEHADIRAN (JAM SEKOLAH & JAM PONDOK - SESUAI GAMBAR 2) -->
+                    <table class="rapor-table" style="margin-bottom:9px;">
+                        <tbody>
+                            <tr>
+                                <td rowspan="4" style="width:44%; text-align:center; font-weight:normal;">
+                                    Absensi Kehadiran pada Jam Sekolah<br>(Total Pertemuan ${absSch.total ?? 80}x)
+                                </td>
+                                <td colspan="2" style="width:26%; text-align:center;">Jumlah Kehadiran</td>
+                                <td style="width:30%; text-align:left; padding-left:8px;">${absSch.hadir ?? 80}</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="3" style="width:15%; text-align:center;">Tidak Hadir</td>
+                                <td style="width:11%; text-align:left;">Izin</td>
+                                <td style="text-align:left; padding-left:8px;">${absSch.izin ?? 0}</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left;">Sakit</td>
+                                <td style="text-align:left; padding-left:8px;">${absSch.sakit ?? 0}</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left;">Alpa</td>
+                                <td style="text-align:left; padding-left:8px;">${absSch.alpa ?? 0}</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="4" style="text-align:center; font-weight:normal;">
+                                    Absensi Kehadiran pada Jam Pondok<br>(Total Pertemuan ${absPnd.total ?? 80}x)
+                                </td>
+                                <td colspan="2" style="text-align:center;">Jumlah Kehadiran</td>
+                                <td style="text-align:left; padding-left:8px;">${absPnd.hadir ?? 80}</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="3" style="text-align:center;">Tidak Hadir</td>
+                                <td style="text-align:left;">Izin</td>
+                                <td style="text-align:left; padding-left:8px;">${absPnd.izin ?? 0}</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left;">Sakit</td>
+                                <td style="text-align:left; padding-left:8px;">${absPnd.sakit ?? 0}</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left;">Alpa</td>
+                                <td style="text-align:left; padding-left:8px;">${absPnd.alpa ?? 0}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
                     <!-- BLOK TANDA TANGAN 3 ORANG -->
-                    <table style="width:100%; font-size:11.5px; border-collapse:collapse; margin-top:6px;">
+                    <table style="width:100%; font-size:10.5px; border-collapse:collapse; margin-top:4px;">
                         <tr>
                             <td style="width:34%; vertical-align:top; text-align:left;">
-                                <div style="height:15px;">&nbsp;</div>
+                                <div style="height:14px;">&nbsp;</div>
                                 <div>Kepala ${sch.name.replace("SMP ISLAM TERPADU", "SMP IT")}</div>
-                                <div style="height:48px;"></div>
+                                <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${sch.kepsekName}</div>
                                 <div>${sch.kepsekNik || ""}</div>
                             </td>
                             <td style="width:33%; vertical-align:top; text-align:center;">
-                                <div style="height:15px;">&nbsp;</div>
+                                <div style="height:14px;">&nbsp;</div>
                                 <div>Guru Halaqah Pondok</div>
-                                <div style="height:48px;"></div>
+                                <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${pondokName}</div>
                                 <div>${pondokNik}</div>
                             </td>
-                            <td style="width:33%; vertical-align:top; text-align:left; padding-left:16px;">
-                                <div style="height:15px;">${sch.reportDate}</div>
+                            <td style="width:33%; vertical-align:top; text-align:left; padding-left:14px;">
+                                <div style="height:14px;">${sch.reportDate}</div>
                                 <div>Guru Halaqah Sekolah</div>
-                                <div style="height:48px;"></div>
+                                <div style="height:40px;"></div>
                                 <div style="font-weight:bold;">${sekolahName}</div>
                                 <div>${sekolahNik}</div>
                             </td>
@@ -1891,7 +2211,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 9. EKSPOR PDF, PRINT & EXCEL (.XLSX) + IMPOR SANTRI EXCEL/CSV
+        // 10. EKSPOR PDF, PRINT & EXCEL (.XLSX) + IMPOR SANTRI EXCEL/CSV
         // =========================================================================
         function exportSinglePDF() {
             const s = getActiveSantri();
@@ -1901,7 +2221,7 @@ service cloud.firestore {
             showToast("Membuat file PDF A4...");
 
             html2pdf().set({
-                margin: [3, 3, 3, 3],
+                margin: [2, 2, 2, 2],
                 filename: `Rapor_Quran_${s.nama.replace(/\s+/g, '_')}_${s.semester}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, allowTaint: true },
@@ -1947,14 +2267,18 @@ service cloud.firestore {
                 ["Nomor Induk Siswa", ": " + s.nis, "", "", "", "Semester", ": " + s.semester],
                 ["NISN", ": " + s.nisn, "", "", "", "Tahun Pelajaran", ": " + s.tahunPelajaran],
                 [],
-                ["TAHSIN"],
-                ["No", "Materi", "", "", "", "Sumatif", "Praktik", "Nilai Akhir"]
+                ["TAHSIN (CAPAIAN PERKEMBANGAN FASIH & SANTUN)"],
+                ["Elemen", "Lingkup Perkembangan", "Nilai Mutu", "Capaian Perkembangan"]
             ];
 
-            c.tahsinRows.forEach((r, idx) => {
-                rows.push([idx + 1, r.materi, "", "", "", r.sumatif, r.praktik, r.akhir]);
+            TAHSIN_INDICATORS.forEach(item => {
+                const mutuVal = (s.tahsinMutu[item.key] || "B").toUpperCase();
+                const plainText = buildTahsinIndicatorText(item.key, mutuVal, s.nama, s.jilidHalaman)
+                    .replace(/<br>/g, " ")
+                    .replace(/<[^>]+>/g, "");
+                rows.push([item.elemen || "", item.lingkup || "", mutuVal, plainText]);
             });
-            rows.push(["NILAI TAHSIN", "", "", "", "", "", "", c.nilaiTahsin]);
+            rows.push(["NILAI RATA-RATA TAHSIN", "", c.mutuTahsin, `Skor Konversi: ${c.nilaiTahsin}`]);
             rows.push([]);
 
             rows.push(["TAHFIZH"]);
@@ -1969,12 +2293,16 @@ service cloud.firestore {
             rows.push(["NILAI TAHFIZH", "", "", "", "", "", "", "", "", c.nilaiTahfizh]);
             rows.push(["NILAI AKHIR TAHSIN TAHFIZH", "", "", "", "", "", "", "", "", c.nilaiAkhir]);
             rows.push([]);
-            rows.push([s.tasmiLabel || "TASMI' Juz 30", s.tasmiNilai, "", "SERTIF", s.sertifNilai]);
+            rows.push([s.tasmiLabel || "TASMI' Juz 30", s.tasmiNilai]);
             rows.push([]);
             rows.push(["DESKRIPSI"]);
             rows.push([desc[0] || ""]);
             rows.push([desc[1] || ""]);
             rows.push([desc[2] || ""]);
+            rows.push([]);
+            rows.push(["ABSENSI KEHADIRAN"]);
+            rows.push([`Absensi Jam Sekolah (Total ${s.absensi.sekolah.total}x)`, "Jumlah Kehadiran", s.absensi.sekolah.hadir, "Izin", s.absensi.sekolah.izin, "Sakit", s.absensi.sekolah.sakit, "Alpa", s.absensi.sekolah.alpa]);
+            rows.push([`Absensi Jam Pondok (Total ${s.absensi.pondok.total}x)`, "Jumlah Kehadiran", s.absensi.pondok.hadir, "Izin", s.absensi.pondok.izin, "Sakit", s.absensi.pondok.sakit, "Alpa", s.absensi.pondok.alpa]);
             rows.push([]);
             rows.push(["", "", "", "", "", "", sch.reportDate]);
             rows.push(["Kepala Sekolah", "", "", "Guru Halaqah Pondok", "", "", "Guru Halaqah Sekolah"]);
@@ -1994,9 +2322,9 @@ service cloud.firestore {
             const list = customList || appState.santriList;
             const header = [
                 "No", "Nama Peserta Didik", "NIS", "NISN", "Kelas", "Semester", "Tahun Pelajaran",
-                "Nilai Tahsin", "Jumlah Lembar", "Target Lembar", "Persentase (%)",
+                "Mutu Tahsin", "Skor Tahsin", "Jumlah Lembar", "Target Lembar", "Persentase (%)",
                 "Nilai Kuantitas", "Nilai Kualitas", "Nilai Tahfizh", "Nilai Akhir",
-                "Tasmi'", "Sertif", "Deskripsi Kesimpulan"
+                "Tasmi'", "Hadir Sekolah", "Hadir Pondok", "Deskripsi Kesimpulan"
             ];
 
             const data = list.map((s, idx) => {
@@ -2004,9 +2332,9 @@ service cloud.firestore {
                 const desc = (s.autoDesc !== false) ? generateAutoDescription(s) : (s.deskripsi || ["", "", ""]);
                 return [
                     idx + 1, s.nama, s.nis, s.nisn, s.kelas, s.semester, s.tahunPelajaran,
-                    c.nilaiTahsin, c.jumlahLembar, c.targetLembar, c.persentaseCapaian,
+                    c.mutuTahsin, c.nilaiTahsin, c.jumlahLembar, c.targetLembar, c.persentaseCapaian,
                     c.nilaiKuantitas, c.nilaiKualitas, c.nilaiTahfizh, c.nilaiAkhir,
-                    s.tasmiNilai, s.sertifNilai, desc.join(" ")
+                    s.tasmiNilai, s.absensi?.sekolah?.hadir ?? 80, s.absensi?.pondok?.hadir ?? 80, desc.join(" ")
                 ];
             });
 
@@ -2039,7 +2367,7 @@ service cloud.firestore {
                         const nisn = String(r.NISN || r.nisn || "-");
                         const kelas = String(r.Kelas || r.kelas || sample.kelas || "VIII");
 
-                        const newSantri = {
+                        const newSantri = ensureSantriStructure({
                             id: `santri_${Date.now()}_${idx}`,
                             nama: String(nama).trim(),
                             nis,
@@ -2047,12 +2375,8 @@ service cloud.firestore {
                             kelas,
                             semester: sample.semester || "Genap",
                             tahunPelajaran: sample.tahunPelajaran || "2024/2025",
-                            tahsin: (sample.tahsin || DEFAULT_APP_STATE.santriList[0].tahsin).map((t, i) => ({
-                                id: `t_${Date.now()}_${idx}_${i}`,
-                                materi: t.materi,
-                                sumatif: 80,
-                                praktik: 80
-                            })),
+                            jilidHalaman: "...",
+                            tahsinMutu: createDefaultTahsinMutu(),
                             tahfizh: [],
                             targetLembar: sample.targetLembar || 5,
                             overrideKuantitas: null,
@@ -2061,14 +2385,13 @@ service cloud.firestore {
                             targetSekolahText: sample.targetSekolahText || "3 juz",
                             tasmiLabel: "TASMI' Juz 30",
                             tasmiNilai: "-",
-                            sertifNilai: "-",
                             guruPondokName: "",
                             guruSekolahName: "",
                             autoDesc: true,
                             deskripsi: ["", "", ""],
                             updatedBy: appState.teachers.find(t => t.id === appState.activeTeacherId)?.name || "Guru",
                             updatedAt: Date.now()
-                        };
+                        });
                         newSantri.deskripsi = generateAutoDescription(newSantri);
                         appState.santriList.push(newSantri);
                         count++;
@@ -2086,7 +2409,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 10. MANAJEMEN SANTRI (TAB 3)
+        // 11. MANAJEMEN SANTRI (TAB 3)
         // =========================================================================
         function renderSantriTable() {
             const tbody = document.getElementById('santri-list-tbody');
@@ -2115,7 +2438,7 @@ service cloud.firestore {
                         <td class="p-3 font-bold text-slate-800">${s.nama}</td>
                         <td class="p-3 text-xs text-slate-600">${s.nis} / ${s.nisn}</td>
                         <td class="p-3 text-xs font-semibold text-blue-700">${s.kelas}</td>
-                        <td class="p-3 text-center font-bold">${c.nilaiTahsin}</td>
+                        <td class="p-3 text-center font-bold">${c.mutuTahsin} (${c.nilaiTahsin})</td>
                         <td class="p-3 text-center text-xs">${c.jumlahLembar} / ${c.targetLembar} lbr (${c.persentaseCapaian}%)</td>
                         <td class="p-3 text-center font-bold text-emerald-700">${c.nilaiTahfizh}</td>
                         <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold">${c.nilaiAkhir}</span></td>
@@ -2186,7 +2509,7 @@ service cloud.firestore {
             const kelas = document.getElementById('modal-santri-kelas').value.trim() || "VIII";
             const sample = getActiveSantri() || DEFAULT_APP_STATE.santriList[0];
 
-            const newSantri = {
+            const newSantri = ensureSantriStructure({
                 id: "santri_" + Date.now(),
                 nama,
                 nis,
@@ -2194,12 +2517,8 @@ service cloud.firestore {
                 kelas,
                 semester: sample.semester || "Genap",
                 tahunPelajaran: sample.tahunPelajaran || "2024/2025",
-                tahsin: (sample.tahsin || DEFAULT_APP_STATE.santriList[0].tahsin).map((t, i) => ({
-                    id: `t_${Date.now()}_${i}`,
-                    materi: t.materi,
-                    sumatif: 80,
-                    praktik: 80
-                })),
+                jilidHalaman: "...",
+                tahsinMutu: createDefaultTahsinMutu(),
                 tahfizh: [],
                 targetLembar: sample.targetLembar || 5,
                 overrideKuantitas: null,
@@ -2208,14 +2527,13 @@ service cloud.firestore {
                 targetSekolahText: sample.targetSekolahText || "3 juz",
                 tasmiLabel: "TASMI' Juz 30",
                 tasmiNilai: "-",
-                sertifNilai: "-",
                 guruPondokName: "",
                 guruSekolahName: "",
                 autoDesc: true,
                 deskripsi: ["", "", ""],
                 updatedBy: appState.teachers.find(t => t.id === appState.activeTeacherId)?.name || "Guru",
                 updatedAt: Date.now()
-            };
+            });
             newSantri.deskripsi = generateAutoDescription(newSantri);
 
             appState.santriList.push(newSantri);
@@ -2255,7 +2573,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 11. ARSIP SEMESTER & TRANSISI SEMESTER BARU (TAB 4)
+        // 12. ARSIP SEMESTER & TRANSISI SEMESTER BARU (TAB 4)
         // =========================================================================
         function openCreateArchiveModal() {
             const sample = appState.santriList[0] || { semester: "Genap", tahunPelajaran: "2024/2025" };
@@ -2326,7 +2644,7 @@ service cloud.firestore {
                     <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
                         <i class="fa-solid fa-triangle-exclamation mr-1"></i> Pastikan Anda sudah mengklik <b>Arsipkan Semester Aktif</b> terlebih dahulu sebelum mereset nilai semester!
                     </div>
-                    <p class="text-xs text-slate-600">Seluruh biodata santri (Nama, NIS, NISN, Kelas) tetap dipertahankan, sementara baris setoran Tahfizh dikosongkan dan nilai Tahsin direset ke 80.</p>
+                    <p class="text-xs text-slate-600">Seluruh biodata santri tetap dipertahankan, sementara baris setoran Tahfizh dikosongkan dan Mutu Tahsin direset ke B.</p>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Semester Baru</label>
@@ -2354,10 +2672,13 @@ service cloud.firestore {
             appState.santriList.forEach(s => {
                 s.semester = newSem;
                 s.tahunPelajaran = newTp;
-                s.tahsin = (s.tahsin || []).map(t => ({ ...t, sumatif: 80, praktik: 80 }));
+                s.tahsinMutu = createDefaultTahsinMutu();
                 s.tahfizh = [];
                 s.tasmiNilai = "-";
-                s.sertifNilai = "-";
+                s.absensi = {
+                    sekolah: { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 },
+                    pondok: { total: 80, hadir: 80, izin: 0, sakit: 0, alpa: 0 }
+                };
                 if (s.autoDesc !== false) s.deskripsi = generateAutoDescription(s);
             });
 
@@ -2455,7 +2776,7 @@ service cloud.firestore {
                         <td class="p-3 font-bold text-slate-800">${s.nama}</td>
                         <td class="p-3 text-slate-600">${s.nis}</td>
                         <td class="p-3 font-semibold text-blue-700">${s.kelas}</td>
-                        <td class="p-3 text-center font-bold">${c.nilaiTahsin}</td>
+                        <td class="p-3 text-center font-bold">${c.mutuTahsin} (${c.nilaiTahsin})</td>
                         <td class="p-3 text-center">${c.jumlahLembar} lbr (${c.persentaseCapaian}%)</td>
                         <td class="p-3 text-center font-bold text-emerald-700">${c.nilaiTahfizh}</td>
                         <td class="p-3 text-center font-extrabold text-amber-800">${c.nilaiAkhir}</td>
@@ -2489,7 +2810,7 @@ service cloud.firestore {
             const el = document.querySelector('#archive-rapor-sheet-holder .rapor-sheet');
             showToast("Membuat PDF dari arsip...");
             html2pdf().set({
-                margin: [3, 3, 3, 3],
+                margin: [2, 2, 2, 2],
                 filename: `ARSIP_${arc.title.replace(/\s+/g, '_')}_${s.nama.replace(/\s+/g, '_')}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, allowTaint: true },
@@ -2527,7 +2848,7 @@ service cloud.firestore {
         }
 
         // =========================================================================
-        // 12. PENGATURAN SEKOLAH, GURU & BACKUP JSON (TAB 5)
+        // 13. PENGATURAN SEKOLAH, GURU & BACKUP JSON (TAB 5)
         // =========================================================================
         function renderSettingsFields() {
             const sch = appState.school;
@@ -2661,6 +2982,7 @@ service cloud.firestore {
                     const imported = JSON.parse(e.target.result);
                     if (!Array.isArray(imported.santriList)) throw new Error("Format file tidak sesuai.");
                     imported.santriList.forEach(impS => {
+                        ensureSantriStructure(impS);
                         const idx = appState.santriList.findIndex(x => x.id === impS.id || (x.nis === impS.nis && x.nama === impS.nama));
                         if (idx === -1) appState.santriList.push(impS);
                         else appState.santriList[idx] = impS;
@@ -2682,14 +3004,17 @@ service cloud.firestore {
 
         function resetSampleData() {
             appState = JSON.parse(JSON.stringify(DEFAULT_APP_STATE));
-            appState.santriList.forEach(s => s.deskripsi = generateAutoDescription(s));
+            appState.santriList.forEach(s => {
+                ensureSantriStructure(s);
+                s.deskripsi = generateAutoDescription(s);
+            });
             saveState(true);
             renderAll();
             showToast("Data contoh berhasil dimuat ulang!");
         }
 
         // =========================================================================
-        // 13. NAVIGASI TAB, MODAL & TOAST
+        // 14. NAVIGASI TAB, MODAL & TOAST
         // =========================================================================
         function switchTab(tabName) {
             ['input', 'preview', 'santri', 'archive', 'settings'].forEach(t => {
