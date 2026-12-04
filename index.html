@@ -216,7 +216,7 @@
                         <span id="login-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="login-cloud-text">Menyambungkan ke Cloud...</span>
                     </span>
-                    <span class="text-amber-300/90 font-semibold">v2.1 Cloud Auth</span>
+                    <span class="text-amber-300/90 font-semibold">v2.2 Cloud Auth</span>
                 </div>
             </div>
 
@@ -1006,7 +1006,7 @@
                                         <input type="text" id="set-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat & Kontak Sekolah</label>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat & Kontak Sekolah Unit Ini</label>
                                         <input type="text" id="set-school-address" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
                                     </div>
                                     <div class="sm:col-span-2">
@@ -1563,6 +1563,7 @@
             return `${prefix}@${digits}`;
         }
 
+        // Konfigurasi Terpisah antara SMP IT Al Firdaus & SMA IT Al Firdaus
         const DEFAULT_UNITS_CONFIG = {
             "SMP IT Al Firdaus": {
                 name: "SMP ISLAM TERPADU AL FIRDAUS",
@@ -1581,7 +1582,7 @@
             },
             "SMA IT Al Firdaus": {
                 name: "SMA ISLAM TERPADU AL FIRDAUS",
-                address: "Pondok Pesantren Al Firdaus",
+                address: "Jl. Raden Imba Kusuma Ratu No. 25, Kemiling, Bandar Lampung",
                 reportTitle: "LAPORAN CAPAIAN LEARNING QUR'AN",
                 reportDate: "Bandarlampung, 13 Desember 2024",
                 kepsekName: "Kepala SMA IT Al Firdaus",
@@ -1712,7 +1713,6 @@
             if (!sidebar) return;
 
             if (window.innerWidth < 1024) {
-                // Mode Mobile / Tablet: Slide Drawer
                 const isOpen = !sidebar.classList.contains('-translate-x-full');
                 if (isOpen) {
                     closeMobileSidebar();
@@ -1721,7 +1721,6 @@
                     if (backdrop) backdrop.classList.remove('hidden');
                 }
             } else {
-                // Mode Desktop: Perlebar / Ciutkan
                 sidebar.classList.toggle('sidebar-collapsed');
                 const collapsed = sidebar.classList.contains('sidebar-collapsed');
                 localStorage.setItem(SIDEBAR_COLLAPSE_KEY, collapsed ? 'true' : 'false');
@@ -1775,11 +1774,30 @@
             };
         }
 
-        function getUnitConfig(jenjang) {
-            if (!appState.units) {
-                appState.units = JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG));
+        function normalizeUnitConfigs(unitsObj) {
+            if (!unitsObj) {
+                return JSON.parse(JSON.stringify(DEFAULT_UNITS_CONFIG));
             }
-            const key = (jenjang && appState.units[jenjang]) ? jenjang : "SMP IT Al Firdaus";
+            const smp = { ...DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"], ...(unitsObj["SMP IT Al Firdaus"] || {}) };
+            const sma = { ...DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"], ...(unitsObj["SMA IT Al Firdaus"] || {}) };
+
+            // Pastikan alamat SMA IT Al Firdaus tidak tertinggal memakai placeholder lama
+            if (!sma.address || sma.address.trim() === "Pondok Pesantren Al Firdaus") {
+                sma.address = DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"].address;
+            }
+            if (!sma.name || sma.name.includes("SMP")) {
+                sma.name = DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"].name;
+            }
+            return {
+                "SMP IT Al Firdaus": smp,
+                "SMA IT Al Firdaus": sma
+            };
+        }
+
+        function getUnitConfig(jenjang) {
+            appState.units = normalizeUnitConfigs(appState.units);
+            const isSMA = String(jenjang || "").toUpperCase().includes("SMA");
+            const key = isSMA ? "SMA IT Al Firdaus" : "SMP IT Al Firdaus";
             return { ...DEFAULT_UNITS_CONFIG[key], ...appState.units[key] };
         }
 
@@ -1836,10 +1854,10 @@
                         ...parsed,
                         adminAccount: { ...DEFAULT_APP_STATE.adminAccount, ...(parsed.adminAccount || {}) },
                         school: { ...DEFAULT_APP_STATE.school, ...(parsed.school || {}) },
-                        units: {
+                        units: normalizeUnitConfigs({
                             "SMP IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"], ...(parsed.units?.["SMP IT Al Firdaus"] || parsed.school || {}) },
                             "SMA IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"], ...(parsed.units?.["SMA IT Al Firdaus"] || {}) }
-                        }
+                        })
                     };
                     if (!Array.isArray(appState.santriList) || appState.santriList.length === 0) {
                         appState.santriList = JSON.parse(JSON.stringify(DEFAULT_APP_STATE.santriList));
@@ -2165,10 +2183,10 @@
                     if (Array.isArray(meta.activityLogs)) appState.activityLogs = meta.activityLogs;
                     if (meta.school) appState.school = { ...appState.school, ...meta.school };
                     if (meta.units) {
-                        appState.units = {
+                        appState.units = normalizeUnitConfigs({
                             "SMP IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMP IT Al Firdaus"], ...(meta.units["SMP IT Al Firdaus"] || {}) },
                             "SMA IT Al Firdaus": { ...DEFAULT_UNITS_CONFIG["SMA IT Al Firdaus"], ...(meta.units["SMA IT Al Firdaus"] || {}) }
-                        };
+                        });
                     }
                     if (Array.isArray(meta.teachers) && meta.teachers.length > 0) {
                         appState.teachers = meta.teachers.map((t, i) => ensureTeacherCredentials(t, i));
@@ -2491,7 +2509,6 @@ service cloud.firestore {
             if (!currentUserSession) return;
 
             if (isAdminUser()) {
-                // ADMIN: Tampilkan semua fitur vital (Pengaturan, Panel Admin, Manajemen Arsip Semester)
                 if (settingsTabBtn) settingsTabBtn.classList.remove('hidden');
                 if (adminTabBtn) adminTabBtn.classList.remove('hidden');
                 if (adminSidebarDivider) adminSidebarDivider.classList.remove('hidden');
@@ -2516,7 +2533,6 @@ service cloud.firestore {
                     sessionSel.value = appState.activeSession || 'sekolah';
                 }
             } else {
-                // GURU: Sembunyikan Pengaturan & Panel Admin serta tombol vital sistem
                 if (settingsTabBtn) settingsTabBtn.classList.add('hidden');
                 if (adminTabBtn) adminTabBtn.classList.add('hidden');
                 if (adminSidebarDivider) adminSidebarDivider.classList.add('hidden');
@@ -3933,31 +3949,29 @@ service cloud.firestore {
             const adminMode = isAdminUser();
             grid.innerHTML = appState.archives.map(arc => {
                 const dateStr = new Date(arc.archivedAt).toLocaleDateString('id-ID', {
-                    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
                 });
                 const isSelected = arc.id === selectedArchiveId;
-                const deleteArcBtn = adminMode
-                    ? `<button onclick="promptDeleteArchive('${arc.id}')" class="text-slate-400 hover:text-rose-600 text-xs p-1" title="Hapus Arsip (Admin)">
-                           <i class="fa-solid fa-trash"></i>
-                       </button>`
+                const deleteBtn = adminMode
+                    ? `<button onclick="promptDeleteArchive('${arc.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="Hapus Arsip"><i class="fa-solid fa-trash"></i></button>`
                     : '';
                 return `
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border ${isSelected ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200'} flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex items-start justify-between gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                                    ${arc.santriList?.length || 0} Santri
-                                </span>
-                                ${deleteArcBtn}
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border ${isSelected ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200'} flex flex-col justify-between space-y-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">${arc.santriList?.length || 0} Santri</span>
+                                <span class="text-[11px] text-slate-400">${dateStr}</span>
                             </div>
-                            <h3 class="font-bold text-sm text-slate-900 mt-2">${arc.title}</h3>
-                            ${arc.note ? `<p class="text-xs text-slate-500 mt-0.5">${arc.note}</p>` : ''}
-                            <p class="text-[11px] text-slate-400 mt-2"><i class="fa-regular fa-clock mr-1"></i> ${dateStr}</p>
-                            <p class="text-[11px] text-slate-400"><i class="fa-solid fa-user-check mr-1"></i> Oleh: ${arc.archivedBy || 'Guru'}</p>
+                            <h3 class="font-bold text-sm text-slate-800">${arc.title}</h3>
+                            <p class="text-xs text-slate-500">${arc.note || 'Arsip permanen rapor Learning Qur\'an'}</p>
+                            <p class="text-[11px] text-slate-400">Diarsipkan oleh: ${arc.archivedBy || '-'}</p>
                         </div>
-                        <button onclick="openArchiveDetail('${arc.id}')" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-emerald-800 text-white text-xs font-bold transition">
-                            <i class="fa-solid fa-folder-open mr-1"></i> Buka Dokumen Arsip
-                        </button>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="openArchiveDetail('${arc.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Buka Arsip
+                            </button>
+                            ${deleteBtn}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -3966,15 +3980,16 @@ service cloud.firestore {
         function openArchiveDetail(arcId) {
             selectedArchiveId = arcId;
             selectedArchiveSantriId = null;
-            renderArchiveCards();
             const arc = appState.archives.find(a => a.id === arcId);
             if (!arc) return;
 
             document.getElementById('archive-detail-box').classList.remove('hidden');
             document.getElementById('archive-rapor-preview-box').classList.add('hidden');
             document.getElementById('archive-detail-heading').textContent = arc.title;
-            document.getElementById('archive-detail-sub').textContent = `Total ${arc.santriList.length} Santri • Diarsipkan oleh ${arc.archivedBy || 'Guru'}`;
+            document.getElementById('archive-detail-sub').textContent = `${arc.santriList.length} Santri • ${arc.note || 'Dokumen Arsip'}`;
+            renderArchiveCards();
             renderArchiveSantriTable();
+            document.getElementById('archive-detail-box').scrollIntoView({ behavior: 'smooth' });
         }
 
         function closeArchiveDetail() {
@@ -3985,27 +4000,26 @@ service cloud.firestore {
 
         function renderArchiveSantriTable() {
             const arc = appState.archives.find(a => a.id === selectedArchiveId);
-            if (!arc) return;
-            const query = (document.getElementById('archive-search-input')?.value || "").toLowerCase();
-            const filtered = (arc.santriList || []).filter(s =>
-                s.nama.toLowerCase().includes(query) || s.nis.toLowerCase().includes(query)
-            );
-
             const tbody = document.getElementById('archive-santri-tbody');
+            if (!arc || !tbody) return;
+
+            const q = (document.getElementById('archive-search-input')?.value || "").toLowerCase();
+            const filtered = (arc.santriList || []).filter(s => s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q));
+
             tbody.innerHTML = filtered.map((s, idx) => {
                 const c = calculateSantriScores(s);
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-3">${idx + 1}</td>
+                        <td class="p-3 font-semibold text-slate-500">${idx + 1}</td>
                         <td class="p-3 font-bold text-slate-800">${s.nama}</td>
-                        <td class="p-3">${s.nis}</td>
-                        <td class="p-3">${s.kelas}</td>
+                        <td class="p-3 text-slate-600">${s.nis}</td>
+                        <td class="p-3 text-blue-700 font-semibold">${s.kelas}</td>
                         <td class="p-3 text-center font-bold">${c.mutuTahsin} (${c.nilaiTahsin})</td>
                         <td class="p-3 text-center">${c.jumlahLembar} / ${c.targetLembar} lbr</td>
                         <td class="p-3 text-center font-bold text-emerald-700">${c.nilaiTahfizh}</td>
-                        <td class="p-3 text-center font-extrabold text-amber-900">${c.nilaiAkhir}</td>
+                        <td class="p-3 text-center font-extrabold text-amber-800">${c.nilaiAkhir}</td>
                         <td class="p-3 text-center">
-                            <button onclick="previewArchivedSantriRapor('${arc.id}', '${s.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                            <button onclick="previewArchiveSantri('${s.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
                                 <i class="fa-solid fa-eye mr-1"></i> Lihat Rapor / PDF
                             </button>
                         </td>
@@ -4014,20 +4028,23 @@ service cloud.firestore {
             }).join('');
         }
 
-        function previewArchivedSantriRapor(arcId, santriId) {
-            const arc = appState.archives.find(a => a.id === arcId);
+        function previewArchiveSantri(santriId) {
+            const arc = appState.archives.find(a => a.id === selectedArchiveId);
             if (!arc) return;
             const s = arc.santriList.find(x => x.id === santriId);
             if (!s) return;
 
             selectedArchiveSantriId = santriId;
-            const unitSnap = arc.unitsSnapshot?.[s.jenjang] || arc.schoolSnapshot || getUnitConfig(s.jenjang);
-            const periodSnap = {
-                semester: arc.semesterSnapshot || s.semester || appState.globalSemester,
-                tahunPelajaran: arc.tahunPelajaranSnapshot || s.tahunPelajaran || appState.globalTahunPelajaran
-            };
             const holder = document.getElementById('archive-rapor-sheet-holder');
-            holder.innerHTML = buildRaporHTML(s, unitSnap, periodSnap);
+            const periodOverride = {
+                semester: arc.semesterSnapshot || s.semester,
+                tahunPelajaran: arc.tahunPelajaranSnapshot || s.tahunPelajaran
+            };
+            const isSMA = String(s.jenjang || "").toUpperCase().includes("SMA");
+            const unitKey = isSMA ? "SMA IT Al Firdaus" : "SMP IT Al Firdaus";
+            const arcSchool = arc.unitsSnapshot?.[unitKey] || arc.schoolSnapshot || getUnitConfig(s.jenjang);
+
+            holder.innerHTML = buildRaporHTML(s, arcSchool, periodOverride);
             const box = document.getElementById('archive-rapor-preview-box');
             box.classList.remove('hidden');
             box.scrollIntoView({ behavior: 'smooth' });
@@ -4035,14 +4052,14 @@ service cloud.firestore {
 
         function exportArchiveSinglePDF() {
             const arc = appState.archives.find(a => a.id === selectedArchiveId);
-            if (!arc) return;
-            const s = arc.santriList.find(x => x.id === selectedArchiveSantriId);
-            if (!s) return;
+            const s = arc?.santriList.find(x => x.id === selectedArchiveSantriId);
+            if (!arc || !s) return;
+
             const el = document.querySelector('#archive-rapor-sheet-holder .rapor-sheet');
-            showToast("Membuat PDF dari arsip...");
+            showToast("Membuat file PDF dari Arsip...");
             html2pdf().set({
                 margin: [2, 2, 2, 2],
-                filename: `ARSIP_${arc.title.replace(/\s+/g, '_')}_${s.nama.replace(/\s+/g, '_')}.pdf`,
+                filename: `ARSIP_Rapor_${s.nama.replace(/\s+/g, '_')}_${arc.title.replace(/\s+/g, '_')}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, allowTaint: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -4056,14 +4073,14 @@ service cloud.firestore {
         }
 
         function promptDeleteArchive(arcId) {
-            if (!isAdminUser()) return showToast("Hanya Admin yang dapat menghapus arsip.", "error");
+            if (!isAdminUser()) return;
             const arc = appState.archives.find(a => a.id === arcId);
             if (!arc) return;
             openModal(
                 "Hapus Dokumen Arsip?",
-                `Yakin ingin menghapus arsip <b>${arc.title}</b> secara permanen?`,
+                `Yakin ingin menghapus permanen arsip <b>${arc.title}</b>?`,
                 `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-                 <button onclick="executeDeleteArchive('${arcId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus Permanen</button>`
+                 <button onclick="executeDeleteArchive('${arcId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Hapus Permanen</button>`
             );
         }
 
@@ -4073,57 +4090,59 @@ service cloud.firestore {
             appState.archives = appState.archives.filter(a => a.id !== arcId);
             if (selectedArchiveId === arcId) closeArchiveDetail();
             if (target) recordActivityLog("HAPUS_ARSIP", `Menghapus arsip: ${target.title}`);
-            saveState(true);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
             if (isCloudActive && dbFirestore) {
                 dbFirestore.collection('erapor_archives').doc(arcId).delete().catch(e => console.error(e));
             }
             closeModal();
             renderArchiveCards();
-            showToast("Arsip dihapus.");
+            showToast("Arsip berhasil dihapus.");
         }
 
         // =========================================================================
         // 13. PENGATURAN SEKOLAH, PERIODE GLOBAL & TIM GURU (TAB 5 - KHUSUS ADMIN)
         // =========================================================================
         function renderSettingsFields() {
-            const elGlobalSem = document.getElementById('set-global-semester');
-            const elGlobalTp = document.getElementById('set-global-tp');
-            if (elGlobalSem) elGlobalSem.value = appState.globalSemester || "Genap";
-            if (elGlobalTp) elGlobalTp.value = appState.globalTahunPelajaran || "2024/2025";
+            const semEl = document.getElementById('set-global-semester');
+            const tpEl = document.getElementById('set-global-tp');
+            if (semEl) semEl.value = appState.globalSemester || "Genap";
+            if (tpEl) tpEl.value = appState.globalTahunPelajaran || "2024/2025";
 
-            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
-            const sch = getUnitConfig(unitKey);
+            const selectedUnit = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
+            const sch = getUnitConfig(selectedUnit);
 
-            document.getElementById('set-school-name').value = sch.name || "";
-            document.getElementById('set-school-address').value = sch.address || "";
-            document.getElementById('set-report-title').value = sch.reportTitle || "";
-            document.getElementById('set-report-date').value = sch.reportDate || "";
-            document.getElementById('set-kuantitas-formula').value = sch.kuantitasFormula || "kkm75";
-            document.getElementById('set-kepsek-name').value = sch.kepsekName || "";
-            document.getElementById('set-kepsek-nik').value = sch.kepsekNik || "";
-            document.getElementById('set-pondok-name').value = sch.guruPondokName || "";
-            document.getElementById('set-pondok-nik').value = sch.guruPondokNik || "";
-            document.getElementById('set-sekolah-name').value = sch.guruSekolahName || "";
-            document.getElementById('set-sekolah-nik').value = sch.guruSekolahNik || "";
+            if (document.getElementById('set-school-name')) {
+                document.getElementById('set-school-name').value = sch.name || "";
+                document.getElementById('set-school-address').value = sch.address || "";
+                document.getElementById('set-report-title').value = sch.reportTitle || "";
+                document.getElementById('set-report-date').value = sch.reportDate || "";
+                document.getElementById('set-kuantitas-formula').value = sch.kuantitasFormula || "kkm75";
+                document.getElementById('set-kepsek-name').value = sch.kepsekName || "";
+                document.getElementById('set-kepsek-nik').value = sch.kepsekNik || "";
+                document.getElementById('set-pondok-name').value = sch.guruPondokName || "";
+                document.getElementById('set-pondok-nik').value = sch.guruPondokNik || "";
+                document.getElementById('set-sekolah-name').value = sch.guruSekolahName || "";
+                document.getElementById('set-sekolah-nik').value = sch.guruSekolahNik || "";
+            }
 
-            const adminMode = isAdminUser();
             const tBox = document.getElementById('teacher-list-box');
             if (tBox) {
+                const adminMode = isAdminUser();
                 tBox.innerHTML = appState.teachers.map(t => {
-                    const roleLabel = normalizeHalaqahRole(t.role);
-                    const actionBtns = adminMode
-                        ? `<div class="flex items-center justify-center gap-1">
-                               <button onclick="openEditTeacherModal('${t.id}')" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200" title="Edit Guru"><i class="fa-solid fa-pen"></i></button>
-                               <button onclick="removeTeacher('${t.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200" title="Hapus Guru"><i class="fa-solid fa-trash"></i></button>
+                    const actionCell = adminMode
+                        ? `<div class="flex items-center justify-center gap-1.5">
+                            <button onclick="openEditTeacherModal('${t.id}')" class="text-blue-600 hover:text-blue-800 p-1" title="Edit Profil & Akun Guru"><i class="fa-solid fa-pen-to-square"></i></button>
+                            ${appState.teachers.length > 1 ? `<button onclick="removeTeacher('${t.id}')" class="text-rose-500 hover:text-rose-700 p-1" title="Hapus Guru"><i class="fa-solid fa-trash"></i></button>` : ''}
                            </div>`
-                        : `<span class="text-[11px] text-slate-400">Terkunci</span>`;
+                        : `<span class="text-[10px] text-slate-400">Read-Only</span>`;
 
                     return `
                         <tr class="hover:bg-slate-50">
                             <td class="p-2.5 font-bold text-slate-800">${t.name}</td>
-                            <td class="p-2.5 text-slate-600">${t.nik ? t.nik : '<span class="italic text-slate-400">-</span>'}</td>
-                            <td class="p-2.5 text-slate-600"><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-semibold">${roleLabel}</span></td>
-                            <td class="p-2.5 text-center">${actionBtns}</td>
+                            <td class="p-2.5 text-slate-600 font-mono text-[11px]">${t.nik || '-'}</td>
+                            <td class="p-2.5 text-slate-600">${normalizeHalaqahRole(t.role)}</td>
+                            <td class="p-2.5 text-center">${actionCell}</td>
                         </tr>
                     `;
                 }).join('');
@@ -4144,102 +4163,107 @@ service cloud.firestore {
                 if (s.autoDesc !== false) s.deskripsi = generateAutoDescription(s);
             });
 
-            recordActivityLog("PENGATURAN", `Mengubah periode global ke Semester ${sem} TP ${tp}`);
+            recordActivityLog("PERIODE_GLOBAL", `Mengubah periode global menjadi Semester ${sem} TP ${tp}`);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             if (isCloudActive && dbFirestore) {
                 pushAllLocalToCloud(true);
             }
             renderAll();
-            showToast(`Semester ${sem} & TP ${tp} diterapkan ke seluruh santri!`);
+            showToast(`Semester ${sem} & TP ${tp} berhasil diterapkan ke seluruh santri!`);
         }
 
         function saveSchoolSettings() {
             if (!isAdminUser()) return showToast("Hanya Admin yang dapat mengubah pengaturan unit.", "error");
-            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
-            const unitCfg = getUnitConfig(unitKey);
+            const selectedUnit = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
+            appState.units = normalizeUnitConfigs(appState.units);
+            const targetUnit = appState.units[selectedUnit];
 
-            unitCfg.name = document.getElementById('set-school-name').value.trim();
-            unitCfg.address = document.getElementById('set-school-address').value.trim();
-            unitCfg.reportTitle = document.getElementById('set-report-title').value.trim();
-            unitCfg.reportDate = document.getElementById('set-report-date').value.trim();
-            unitCfg.kuantitasFormula = document.getElementById('set-kuantitas-formula').value;
-            unitCfg.kepsekName = document.getElementById('set-kepsek-name').value.trim();
-            unitCfg.kepsekNik = document.getElementById('set-kepsek-nik').value.trim();
-            unitCfg.guruPondokName = document.getElementById('set-pondok-name').value.trim();
-            unitCfg.guruPondokNik = document.getElementById('set-pondok-nik').value.trim();
-            unitCfg.guruSekolahName = document.getElementById('set-sekolah-name').value.trim();
-            unitCfg.guruSekolahNik = document.getElementById('set-sekolah-nik').value.trim();
+            targetUnit.name = document.getElementById('set-school-name').value.trim();
+            targetUnit.address = document.getElementById('set-school-address').value.trim();
+            targetUnit.reportTitle = document.getElementById('set-report-title').value.trim();
+            targetUnit.reportDate = document.getElementById('set-report-date').value.trim();
+            targetUnit.kuantitasFormula = document.getElementById('set-kuantitas-formula').value;
+            targetUnit.kepsekName = document.getElementById('set-kepsek-name').value.trim();
+            targetUnit.kepsekNik = document.getElementById('set-kepsek-nik').value.trim();
+            targetUnit.guruPondokName = document.getElementById('set-pondok-name').value.trim();
+            targetUnit.guruPondokNik = document.getElementById('set-pondok-nik').value.trim();
+            targetUnit.guruSekolahName = document.getElementById('set-sekolah-name').value.trim();
+            targetUnit.guruSekolahNik = document.getElementById('set-sekolah-nik').value.trim();
 
-            appState.units[unitKey] = unitCfg;
-            if (unitKey === "SMP IT Al Firdaus") {
-                appState.school = JSON.parse(JSON.stringify(unitCfg));
+            if (selectedUnit === "SMP IT Al Firdaus") {
+                appState.school = JSON.parse(JSON.stringify(targetUnit));
             }
 
-            recordActivityLog("PENGATURAN", `Menyimpan konfigurasi kop & penandatangan unit ${unitKey}`);
+            appState.santriList.forEach(s => {
+                if (s.autoDesc !== false) s.deskripsi = generateAutoDescription(s);
+            });
+
+            recordActivityLog("PENGATURAN_UNIT", `Memperbarui pengaturan kop & tanda tangan unit ${selectedUnit}`);
             saveState(true);
             renderAll();
-            showToast(`Pengaturan unit ${unitKey} berhasil disimpan!`);
+            showToast(`Pengaturan unit ${selectedUnit} disimpan!`);
         }
 
         function uploadSchoolLogo(side, event) {
-            if (!isAdminUser()) return showToast("Khusus Administrator.", "error");
+            if (!isAdminUser()) return;
+            const selectedUnit = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
             const file = event.target.files[0];
             if (!file) return;
-            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
-            const unitCfg = getUnitConfig(unitKey);
-
             const reader = new FileReader();
             reader.onload = e => {
-                if (side === 'left') unitCfg.logoLeft = e.target.result;
-                else unitCfg.logoRight = e.target.result;
-                appState.units[unitKey] = unitCfg;
-                saveState(true);
-                renderAll();
-                showToast(`Logo ${side === 'left' ? 'kiri' : 'kanan'} untuk ${unitKey} diperbarui!`);
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 180;
+                    const scale = Math.min(max / img.width, max / img.height, 1);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/png', 0.85);
+                    if (side === 'left') appState.units[selectedUnit].logoLeft = dataUrl;
+                    else appState.units[selectedUnit].logoRight = dataUrl;
+                    if (selectedUnit === "SMP IT Al Firdaus") appState.school = JSON.parse(JSON.stringify(appState.units[selectedUnit]));
+                    saveState(true);
+                    renderAll();
+                    showToast(`Logo ${side === 'left' ? 'Kiri' : 'Kanan'} ${selectedUnit} diperbarui!`);
+                };
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
         function resetSchoolLogos() {
-            if (!isAdminUser()) return showToast("Khusus Administrator.", "error");
-            const unitKey = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
-            const unitCfg = getUnitConfig(unitKey);
-            unitCfg.logoLeft = DRIVE_LOGO_URL;
-            unitCfg.logoRight = DRIVE_LOGO_URL;
-            appState.units[unitKey] = unitCfg;
+            if (!isAdminUser()) return;
+            const selectedUnit = document.getElementById('settings-unit-selector')?.value || "SMP IT Al Firdaus";
+            appState.units[selectedUnit].logoLeft = DRIVE_LOGO_URL;
+            appState.units[selectedUnit].logoRight = DRIVE_LOGO_URL;
+            if (selectedUnit === "SMP IT Al Firdaus") appState.school = JSON.parse(JSON.stringify(appState.units[selectedUnit]));
             saveState(true);
             renderAll();
-            showToast(`Logo ${unitKey} dikembalikan ke Google Drive bawaan.`);
+            showToast(`Logo ${selectedUnit} dikembalikan ke Logo Google Drive.`);
         }
 
         // =========================================================================
-        // 13B. PANEL KONTROL ADMIN (TAB 6): AKUN GURU, GENERATOR PASSWORD & LOG
+        // 14. PANEL KONTROL ADMIN (TAB 6): GENERATOR AKUN & PEMANTAUAN LOG
         // =========================================================================
         function renderAdminPanel() {
-            if (!isAdminUser()) return;
+            const statTeachers = document.getElementById('admin-stat-teachers');
+            const statActive = document.getElementById('admin-stat-active-teachers');
+            const statSantri = document.getElementById('admin-stat-santri');
+            const statLogs = document.getElementById('admin-stat-logs');
 
-            const totalTeachers = appState.teachers.length;
-            const activeTeachers = appState.teachers.filter(t => t.active !== false).length;
-            const totalSantri = appState.santriList.length;
-            const totalLogs = (appState.activityLogs || []).length;
-
-            const elStatT = document.getElementById('admin-stat-teachers');
-            const elStatAT = document.getElementById('admin-stat-active-teachers');
-            const elStatS = document.getElementById('admin-stat-santri');
-            const elStatL = document.getElementById('admin-stat-logs');
-            if (elStatT) elStatT.textContent = totalTeachers;
-            if (elStatAT) elStatAT.textContent = activeTeachers;
-            if (elStatS) elStatS.textContent = totalSantri;
-            if (elStatL) elStatL.textContent = totalLogs;
+            if (statTeachers) statTeachers.textContent = appState.teachers.length;
+            if (statActive) statActive.textContent = appState.teachers.filter(t => t.active !== false).length;
+            if (statSantri) statSantri.textContent = appState.santriList.length;
+            if (statLogs) statLogs.textContent = (appState.activityLogs || []).length;
 
             const tbody = document.getElementById('admin-teachers-tbody');
             if (tbody) {
                 tbody.innerHTML = appState.teachers.map(t => {
                     const isActive = t.active !== false;
-                    const roleLabel = normalizeHalaqahRole(t.role);
                     const lastLoginStr = t.lastLogin
                         ? new Date(t.lastLogin).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-                        : '<span class="text-slate-400 italic">Belum pernah</span>';
+                        : '<span class="text-slate-400 italic">Belum login</span>';
 
                     return `
                         <tr class="${isActive ? 'hover:bg-slate-50' : 'bg-rose-50/40 opacity-80'}">
@@ -4248,32 +4272,32 @@ service cloud.firestore {
                                 <div class="text-[11px] text-slate-500">NIK: ${t.nik || '-'}</div>
                             </td>
                             <td class="p-3">
-                                <span class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-[11px]">${roleLabel}</span>
+                                <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-[11px]">${normalizeHalaqahRole(t.role)}</span>
                             </td>
                             <td class="p-3 font-mono font-bold text-slate-800">${t.username}</td>
                             <td class="p-3">
                                 <div class="flex items-center gap-1.5">
                                     <code class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-950 font-mono font-bold">${t.password}</code>
-                                    <button onclick="copyTeacherCredential('${t.id}')" class="p-1 rounded hover:bg-slate-200 text-slate-600" title="Salin Username & Password"><i class="fa-regular fa-copy"></i></button>
+                                    <button onclick="regenerateTeacherPassword('${t.id}')" class="p-1 rounded bg-slate-100 hover:bg-amber-200 text-slate-700" title="Generate Ulang Password Baru">
+                                        <i class="fa-solid fa-arrows-rotate"></i>
+                                    </button>
                                 </div>
                             </td>
                             <td class="p-3 text-center">
-                                <button onclick="toggleTeacherActiveStatus('${t.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isActive ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'}">
-                                    ${isActive ? 'Aktif' : 'Nonaktif'}
+                                <button onclick="toggleTeacherActiveStatus('${t.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'}" title="Klik untuk Aktifkan / Nonaktifkan Akun">
+                                    ${isActive ? '<i class="fa-solid fa-circle-check mr-1"></i> Aktif' : '<i class="fa-solid fa-ban mr-1"></i> Nonaktif'}
                                 </button>
                             </td>
                             <td class="p-3 text-[11px] text-slate-600">${lastLoginStr}</td>
                             <td class="p-3 text-center">
                                 <div class="flex items-center justify-center gap-1">
-                                    <button onclick="regenerateTeacherPassword('${t.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold" title="Generate Password Baru">
-                                        <i class="fa-solid fa-arrows-rotate"></i> Reset Pass
+                                    <button onclick="copyTeacherCredentialText('${t.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]" title="Salin Username & Password untuk dikirim ke WhatsApp Guru">
+                                        <i class="fa-solid fa-copy"></i> Salin
                                     </button>
-                                    <button onclick="openEditTeacherModal('${t.id}')" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200" title="Edit Akun Guru">
+                                    <button onclick="openEditTeacherModal('${t.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Edit Akun & Role">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    <button onclick="removeTeacher('${t.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200" title="Hapus Akun Guru">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
+                                    ${appState.teachers.length > 1 ? `<button onclick="removeTeacher('${t.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Hapus Akun"><i class="fa-solid fa-trash"></i></button>` : ''}
                                 </div>
                             </td>
                         </tr>
@@ -4287,11 +4311,12 @@ service cloud.firestore {
         function renderAdminActivityLogs() {
             const tbody = document.getElementById('admin-logs-tbody');
             if (!tbody) return;
-            const q = (document.getElementById('admin-log-search')?.value || "").toLowerCase();
+
+            const query = (document.getElementById('admin-log-search')?.value || "").toLowerCase();
             const logs = (appState.activityLogs || []).filter(item =>
-                (item.actor || "").toLowerCase().includes(q) ||
-                (item.detail || "").toLowerCase().includes(q) ||
-                (item.category || "").toLowerCase().includes(q)
+                (item.actor || "").toLowerCase().includes(query) ||
+                (item.detail || "").toLowerCase().includes(query) ||
+                (item.category || "").toLowerCase().includes(query)
             );
 
             if (logs.length === 0) {
@@ -4305,14 +4330,15 @@ service cloud.firestore {
                 });
                 let badgeClass = "bg-slate-100 text-slate-700";
                 if (log.category === "LOGIN") badgeClass = "bg-emerald-100 text-emerald-800";
+                else if (log.category === "LOGOUT") badgeClass = "bg-slate-200 text-slate-700";
                 else if (log.category === "INPUT_NILAI") badgeClass = "bg-blue-100 text-blue-800";
-                else if (log.category === "AKUN_GURU" || log.category === "PENGATURAN") badgeClass = "bg-amber-100 text-amber-900";
-                else if (log.category === "ARSIP") badgeClass = "bg-purple-100 text-purple-800";
+                else if (log.category === "ADMIN_AKUN") badgeClass = "bg-amber-100 text-amber-900";
+                else if (log.category === "ARSIP" || log.category === "RESET_SEMESTER") badgeClass = "bg-purple-100 text-purple-800";
 
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-2.5 text-[11px] text-slate-500 whitespace-nowrap">${timeStr}</td>
-                        <td class="p-2.5 font-bold text-slate-800">${log.actor || 'Sistem'}</td>
+                        <td class="p-2.5 text-[11px] text-slate-500 font-mono">${timeStr}</td>
+                        <td class="p-2.5 font-bold text-slate-800">${log.actor}</td>
                         <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeClass}">${log.category}</span></td>
                         <td class="p-2.5 text-slate-700">${log.detail}</td>
                     </tr>
@@ -4320,178 +4346,99 @@ service cloud.firestore {
             }).join('');
         }
 
-        function copyTeacherCredential(teacherId) {
-            const t = appState.teachers.find(x => x.id === teacherId);
-            if (!t) return;
-            const textToCopy = `Assalamu'alaikum Ustadz/Ustadzah ${t.name},\nBerikut akun E-Rapor Learning Qur'an Al Firdaus Anda:\nUsername: ${t.username}\nPassword: ${t.password}\nPeran: ${normalizeHalaqahRole(t.role)}`;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(textToCopy).then(() => showToast(`Kredensial ${t.name} disalin ke clipboard!`));
-            } else {
-                showToast(`Username: ${t.username} | Password: ${t.password}`);
-            }
-        }
-
-        function regenerateTeacherPassword(teacherId) {
-            if (!isAdminUser()) return;
-            const t = appState.teachers.find(x => x.id === teacherId);
-            if (!t) return;
-            t.password = generateSecurePassword();
-            recordActivityLog("AKUN_GURU", `Admin mereset password baru untuk ${t.name}`);
-            saveState(true);
-            renderAll();
-            showToast(`Password baru untuk ${t.name}: ${t.password}`);
-        }
-
-        function toggleTeacherActiveStatus(teacherId) {
-            if (!isAdminUser()) return;
-            const t = appState.teachers.find(x => x.id === teacherId);
-            if (!t) return;
-            t.active = (t.active === false) ? true : false;
-            recordActivityLog("AKUN_GURU", `Admin ${t.active ? 'mengaktifkan' : 'menonaktifkan'} akun ${t.name}`);
-            saveState(true);
-            renderAll();
-            showToast(`Status akun ${t.name} diubah menjadi ${t.active ? 'Aktif' : 'Nonaktif'}.`);
-        }
-
-        function clearAdminLogsPrompt() {
-            if (!isAdminUser()) return;
-            openModal(
-                "Bersihkan Riwayat Log Aktivitas?",
-                `Apakah Anda yakin ingin mengosongkan seluruh riwayat pemantauan aktivitas?`,
-                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-                 <button onclick="executeClearAdminLogs()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Bersihkan</button>`
-            );
-        }
-
-        function executeClearAdminLogs() {
-            appState.activityLogs = [];
-            recordActivityLog("PENGATURAN", "Admin membersihkan riwayat log aktivitas.");
-            saveState(true);
-            closeModal();
-            renderAdminPanel();
-            showToast("Log aktivitas dibersihkan.");
-        }
-
-        function openAdminCredentialsModal() {
-            if (!isAdminUser()) return;
-            const adm = appState.adminAccount || DEFAULT_APP_STATE.adminAccount;
-            openModal(
-                "Ubah Username & Password Administrator",
-                `
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tampilan Admin</label>
-                        <input type="text" id="modal-adm-name" value="${adm.name || ''}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Username Admin *</label>
-                        <input type="text" id="modal-adm-user" value="${adm.username || ''}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password Admin *</label>
-                        <input type="text" id="modal-adm-pass" value="${adm.password || ''}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold">
-                    </div>
-                </div>
-                `,
-                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-                 <button onclick="saveAdminCredentials()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Akun Admin</button>`
-            );
-        }
-
-        function saveAdminCredentials() {
-            const name = document.getElementById('modal-adm-name').value.trim() || "Admin Koordinator Qur'an";
-            const username = document.getElementById('modal-adm-user').value.trim().toLowerCase();
-            const password = document.getElementById('modal-adm-pass').value.trim();
-            if (!username || !password) return showToast("Username dan password wajib diisi!", "error");
-
-            appState.adminAccount = { name, username, password };
-            currentUserSession.name = name;
-            currentUserSession.username = username;
-            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUserSession));
-
-            recordActivityLog("PENGATURAN", "Admin memperbarui kredensial login Administrator.");
-            saveState(true);
-            closeModal();
-            renderAll();
-            showToast("Kredensial Admin berhasil diperbarui!");
+        function buildRoleOptionsHTML(selectedRole) {
+            const norm = normalizeHalaqahRole(selectedRole);
+            return HALAQAH_ROLES.map(r => `<option value="${r}" ${r === norm ? 'selected' : ''}>${r}</option>`).join('');
         }
 
         function openAddTeacherModal() {
-            if (!isAdminUser()) return showToast("Hanya Admin yang dapat menambahkan akun guru.", "error");
-            const roleOpts = HALAQAH_ROLES.map(r => `<option value="${r}">${r}</option>`).join('');
+            if (!isAdminUser()) return showToast("Hanya Admin yang dapat membuat akun guru.", "error");
             const autoPass = generateSecurePassword();
             openModal(
-                "Tambah Akun Guru Pengisi Nilai",
+                "Buat Akun Guru Pengisi Nilai Baru",
                 `
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
-                        <input type="text" id="modal-t-name" oninput="autoFillTeacherUsernameInput(this.value)" placeholder="Ustadzah Fatimah Az-Zahra, S.Pd." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                        <input type="text" id="modal-teacher-name" oninput="autoFillModalTeacherUsername(this.value)" placeholder="Contoh: Ustadzah Fatimah Az-Zahra, S.Pd." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIK / NUPTK (Opsional)</label>
-                        <input type="text" id="modal-t-nik" placeholder="Kosongkan jika tidak ditampilkan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIK / NUPTK</label>
+                            <input type="text" id="modal-teacher-nik" placeholder="Opsional" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Peran & Mode Halaqah *</label>
+                            <select id="modal-teacher-role" class="w-full rounded-xl border border-emerald-300 px-2.5 py-2 text-xs font-bold bg-emerald-50">
+                                ${buildRoleOptionsHTML(HALAQAH_ROLES[0])}
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Mode Sesi Halaqah</label>
-                        <select id="modal-t-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
-                            ${roleOpts}
-                        </select>
-                    </div>
-                    <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
-                        <span class="block text-[11px] font-bold uppercase text-emerald-800">Kredensial Login Guru (Otomatis / Edit Manual)</span>
-                        <div class="grid grid-cols-2 gap-2">
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase text-amber-900">Kredensial Login Guru</span>
+                            <button type="button" onclick="refreshModalTeacherCreds()" class="text-[11px] font-bold text-blue-700 hover:underline">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate Ulang
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Username *</label>
-                                <input type="text" id="modal-t-user" placeholder="fatimah.azzahra" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold bg-white">
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Username *</label>
+                                <input type="text" id="modal-teacher-username" placeholder="fatimah.az" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold bg-white">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Password *</label>
-                                <div class="flex gap-1">
-                                    <input type="text" id="modal-t-pass" value="${autoPass}" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-mono font-bold bg-white">
-                                    <button type="button" onclick="document.getElementById('modal-t-pass').value = generateSecurePassword()" class="px-2 rounded-lg bg-amber-200 text-amber-950 text-xs font-bold" title="Acak Password"><i class="fa-solid fa-dice"></i></button>
-                                </div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Password *</label>
+                                <input type="text" id="modal-teacher-password" value="${autoPass}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold bg-white">
                             </div>
                         </div>
                     </div>
                 </div>
                 `,
                 `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-                 <button onclick="confirmAddTeacher()" class="px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">Simpan & Aktifkan Guru</button>`
+                 <button onclick="confirmAddTeacher()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Akun Guru</button>`
             );
         }
 
-        function autoFillTeacherUsernameInput(fullName) {
-            const uInp = document.getElementById('modal-t-user');
-            if (uInp && !uInp.dataset.manualEdited) {
-                uInp.value = generateUsernameFromName(fullName);
+        function autoFillModalTeacherUsername(nameVal) {
+            const uInp = document.getElementById('modal-teacher-username');
+            if (uInp && !uInp.dataset.touched) {
+                uInp.value = generateUsernameFromName(nameVal);
             }
         }
 
-        function confirmAddTeacher() {
-            const name = document.getElementById('modal-t-name').value.trim();
-            const nik = document.getElementById('modal-t-nik').value.trim();
-            const role = document.getElementById('modal-t-role').value;
-            const username = document.getElementById('modal-t-user').value.trim().toLowerCase();
-            const password = document.getElementById('modal-t-pass').value.trim();
+        function refreshModalTeacherCreds() {
+            const nameVal = document.getElementById('modal-teacher-name')?.value || "guru";
+            const uInp = document.getElementById('modal-teacher-username');
+            const pInp = document.getElementById('modal-teacher-password');
+            if (uInp) uInp.value = generateUsernameFromName(nameVal);
+            if (pInp) pInp.value = generateSecurePassword();
+        }
 
-            if (!name || !username || !password) return showToast("Nama, username, dan password wajib diisi!", "error");
+        function confirmAddTeacher() {
+            if (!isAdminUser()) return;
+            const name = document.getElementById('modal-teacher-name').value.trim();
+            if (!name) return showToast("Nama guru wajib diisi!", "error");
+            const nik = document.getElementById('modal-teacher-nik').value.trim();
+            const role = normalizeHalaqahRole(document.getElementById('modal-teacher-role').value);
+            const username = document.getElementById('modal-teacher-username').value.trim().toLowerCase() || generateUsernameFromName(name);
+            const password = document.getElementById('modal-teacher-password').value.trim() || generateSecurePassword();
+
             if (appState.teachers.some(t => t.username.toLowerCase() === username) || username === appState.adminAccount.username.toLowerCase()) {
                 return showToast("Username sudah digunakan! Silakan gunakan username lain.", "error");
             }
 
-            const newT = {
+            const newTeacher = {
                 id: "guru_" + Date.now(),
                 name,
                 nik,
-                role: normalizeHalaqahRole(role),
+                role,
                 username,
                 password,
                 active: true,
                 lastLogin: null
             };
-            appState.teachers.push(newT);
-            recordActivityLog("AKUN_GURU", `Admin membuat akun guru baru: ${name} (user: ${username})`);
+            appState.teachers.push(newTeacher);
+            recordActivityLog("ADMIN_AKUN", `Admin membuat akun guru baru: ${name} (Username: ${username}, Peran: ${role})`);
             saveState(true);
             closeModal();
             renderAll();
@@ -4502,102 +4449,207 @@ service cloud.firestore {
             if (!isAdminUser()) return;
             const t = appState.teachers.find(x => x.id === teacherId);
             if (!t) return;
-            const currentRole = normalizeHalaqahRole(t.role);
-            const roleOpts = HALAQAH_ROLES.map(r => `<option value="${r}" ${r === currentRole ? 'selected' : ''}>${r}</option>`).join('');
-
             openModal(
-                "Edit Data & Akun Guru",
+                "Edit Profil & Kredensial Guru",
                 `
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
-                        <input type="text" id="modal-edit-t-name" value="${t.name}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                        <input type="text" id="edit-teacher-name" value="${t.name}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIK / NUPTK (Opsional)</label>
-                        <input type="text" id="modal-edit-t-nik" value="${t.nik || ''}" placeholder="Kosongkan jika tidak ditampilkan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIK / NUPTK</label>
+                            <input type="text" id="edit-teacher-nik" value="${t.nik || ''}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Peran & Mode Halaqah</label>
+                            <select id="edit-teacher-role" class="w-full rounded-xl border border-emerald-300 px-2.5 py-2 text-xs font-bold bg-emerald-50">
+                                ${buildRoleOptionsHTML(t.role)}
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Mode Sesi Halaqah</label>
-                        <select id="modal-edit-t-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
-                            ${roleOpts}
-                        </select>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                        <span class="block text-[11px] font-bold uppercase text-slate-600">Kredensial Login</span>
-                        <div class="grid grid-cols-2 gap-2">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase text-slate-700">Username & Password Login</span>
+                            <button type="button" onclick="document.getElementById('edit-teacher-password').value = generateSecurePassword()" class="text-[11px] font-bold text-blue-700 hover:underline">
+                                <i class="fa-solid fa-key mr-1"></i> Generate Password Baru
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Username *</label>
-                                <input type="text" id="modal-edit-t-user" value="${t.username}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold bg-white">
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Username</label>
+                                <input type="text" id="edit-teacher-username" value="${t.username}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold bg-white">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Password *</label>
-                                <div class="flex gap-1">
-                                    <input type="text" id="modal-edit-t-pass" value="${t.password}" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-mono font-bold bg-white">
-                                    <button type="button" onclick="document.getElementById('modal-edit-t-pass').value = generateSecurePassword()" class="px-2 rounded-lg bg-amber-200 text-amber-950 text-xs font-bold" title="Generate Password Baru"><i class="fa-solid fa-dice"></i></button>
-                                </div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Password</label>
+                                <input type="text" id="edit-teacher-password" value="${t.password}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold bg-white">
                             </div>
                         </div>
                     </div>
                 </div>
                 `,
                 `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-                 <button onclick="confirmEditTeacher('${t.id}')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Perubahan</button>`
+                 <button onclick="confirmEditTeacher('${teacherId}')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Perubahan</button>`
             );
         }
 
         function confirmEditTeacher(teacherId) {
+            if (!isAdminUser()) return;
             const t = appState.teachers.find(x => x.id === teacherId);
             if (!t) return;
-            const oldName = t.name;
-            const newName = document.getElementById('modal-edit-t-name').value.trim();
-            const newNik = document.getElementById('modal-edit-t-nik').value.trim();
-            const newRole = document.getElementById('modal-edit-t-role').value;
-            const newUser = document.getElementById('modal-edit-t-user').value.trim().toLowerCase();
-            const newPass = document.getElementById('modal-edit-t-pass').value.trim();
+            const newName = document.getElementById('edit-teacher-name').value.trim();
+            if (!newName) return showToast("Nama guru wajib diisi!", "error");
+            const newNik = document.getElementById('edit-teacher-nik').value.trim();
+            const newRole = normalizeHalaqahRole(document.getElementById('edit-teacher-role').value);
+            const newUsername = document.getElementById('edit-teacher-username').value.trim().toLowerCase();
+            const newPassword = document.getElementById('edit-teacher-password').value.trim();
 
-            if (!newName || !newUser || !newPass) return showToast("Nama, username, dan password wajib diisi!", "error");
-            if (appState.teachers.some(x => x.id !== teacherId && x.username.toLowerCase() === newUser) || newUser === appState.adminAccount.username.toLowerCase()) {
-                return showToast("Username sudah dipakai akun lain!", "error");
+            if (!newUsername || !newPassword) return showToast("Username dan Password wajib diisi!", "error");
+
+            const duplicate = appState.teachers.some(x => x.id !== teacherId && x.username.toLowerCase() === newUsername);
+            if (duplicate || newUsername === appState.adminAccount.username.toLowerCase()) {
+                return showToast("Username tersebut sudah dipakai akun lain!", "error");
             }
 
+            const oldName = t.name;
             t.name = newName;
             t.nik = newNik;
-            t.role = normalizeHalaqahRole(newRole);
-            t.username = newUser;
-            t.password = newPass;
+            t.role = newRole;
+            t.username = newUsername;
+            t.password = newPassword;
 
-            if (oldName !== newName) {
-                appState.santriList.forEach(s => {
-                    if (s.guruPondokName === oldName) s.guruPondokName = newName;
-                    if (s.guruSekolahName === oldName) s.guruSekolahName = newName;
-                });
-            }
+            ["SMP IT Al Firdaus", "SMA IT Al Firdaus"].forEach(uKey => {
+                const u = appState.units[uKey];
+                if (u.guruPondokName === oldName) { u.guruPondokName = newName; u.guruPondokNik = newNik; }
+                if (u.guruSekolahName === oldName) { u.guruSekolahName = newName; u.guruSekolahNik = newNik; }
+            });
+            appState.santriList.forEach(s => {
+                if (s.guruPondokName === oldName) s.guruPondokName = newName;
+                if (s.guruSekolahName === oldName) s.guruSekolahName = newName;
+            });
 
-            recordActivityLog("AKUN_GURU", `Admin memperbarui data & akun guru ${newName}`);
+            recordActivityLog("ADMIN_AKUN", `Admin memperbarui profil/kredensial guru: ${newName} (${newRole})`);
             saveState(true);
             closeModal();
             renderAll();
-            showToast(`Data guru "${newName}" berhasil diperbarui!`);
+            showToast("Data & kredensial guru diperbarui!");
+        }
+
+        function regenerateTeacherPassword(teacherId) {
+            if (!isAdminUser()) return;
+            const t = appState.teachers.find(x => x.id === teacherId);
+            if (!t) return;
+            t.password = generateSecurePassword();
+            recordActivityLog("ADMIN_AKUN", `Admin meng-generate ulang password untuk ${t.name}`);
+            saveState(true);
+            renderAdminPanel();
+            showToast(`Password baru untuk ${t.name}: ${t.password}`);
+        }
+
+        function toggleTeacherActiveStatus(teacherId) {
+            if (!isAdminUser()) return;
+            const t = appState.teachers.find(x => x.id === teacherId);
+            if (!t) return;
+            t.active = (t.active === false) ? true : false;
+            recordActivityLog("ADMIN_AKUN", `Admin ${t.active ? 'mengaktifkan' : 'menonaktifkan'} akun ${t.name}`);
+            saveState(true);
+            renderAdminPanel();
+            showToast(`Akun ${t.name} sekarang ${t.active ? 'AKTIF' : 'NONAKTIF'}.`);
+        }
+
+        function copyTeacherCredentialText(teacherId) {
+            const t = appState.teachers.find(x => x.id === teacherId);
+            if (!t) return;
+            const msg = `Assalamu'alaikum ${t.name},\nBerikut akun E-Rapor Learning Qur'an Al Firdaus Anda:\n• Username: ${t.username}\n• Password: ${t.password}\n• Peran: ${normalizeHalaqahRole(t.role)}\nSilakan login untuk mengisi nilai santri. Jazakumullahu khairan.`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).then(() => showToast("Info akun guru disalin! Siap ditempel ke WhatsApp."));
+            } else {
+                showToast(`Username: ${t.username} | Password: ${t.password}`);
+            }
         }
 
         function removeTeacher(id) {
             if (!isAdminUser()) return;
-            if (appState.teachers.length <= 1) return showToast("Minimal harus ada 1 guru terdaftar.", "error");
+            if (appState.teachers.length <= 1) return;
             const target = appState.teachers.find(t => t.id === id);
             appState.teachers = appState.teachers.filter(t => t.id !== id);
-            if (appState.activeTeacherId === id) appState.activeTeacherId = appState.teachers[0].id;
-            if (target) recordActivityLog("AKUN_GURU", `Admin menghapus akun guru ${target.name}`);
+            if (appState.activeTeacherId === id) {
+                appState.activeTeacherId = appState.teachers[0].id;
+            }
+            if (target) recordActivityLog("ADMIN_AKUN", `Admin menghapus akun guru: ${target.name}`);
             saveState(true);
             renderAll();
             showToast("Akun guru dihapus.");
         }
 
-        // =========================================================================
-        // 14. CADANGAN OFFLINE & GABUNG (MERGE) JSON
-        // =========================================================================
+        function openAdminCredentialsModal() {
+            if (!isAdminUser()) return;
+            const acc = appState.adminAccount || DEFAULT_APP_STATE.adminAccount;
+            openModal(
+                "Ubah Username & Password Administrator",
+                `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tampilan Admin</label>
+                        <input type="text" id="admin-edit-name" value="${acc.name}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Username Admin *</label>
+                        <input type="text" id="admin-edit-username" value="${acc.username}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password Admin Baru *</label>
+                        <input type="text" id="admin-edit-password" value="${acc.password}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold">
+                    </div>
+                </div>
+                `,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+                 <button onclick="saveAdminCredentials()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Akun Admin</button>`
+            );
+        }
+
+        function saveAdminCredentials() {
+            if (!isAdminUser()) return;
+            const name = document.getElementById('admin-edit-name').value.trim() || "Admin Koordinator Qur'an";
+            const username = document.getElementById('admin-edit-username').value.trim().toLowerCase();
+            const password = document.getElementById('admin-edit-password').value.trim();
+            if (!username || !password) return showToast("Username dan password wajib diisi!", "error");
+
+            appState.adminAccount = { name, username, password };
+            currentUserSession.name = name;
+            currentUserSession.username = username;
+            if (localStorage.getItem(AUTH_SESSION_KEY)) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUserSession));
+            if (sessionStorage.getItem(AUTH_SESSION_KEY)) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUserSession));
+
+            recordActivityLog("ADMIN_AKUN", `Admin memperbarui kredensial akun Administrator.`);
+            saveState(true);
+            closeModal();
+            renderAll();
+            showToast("Kredensial Administrator berhasil diperbarui!");
+        }
+
+        function clearAdminLogsPrompt() {
+            if (!isAdminUser()) return;
+            openModal(
+                "Bersihkan Log Aktivitas?",
+                "Seluruh riwayat log aktivitas login dan input nilai akan dikosongkan. Lanjutkan?",
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+                 <button onclick="executeClearAdminLogs()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Bersihkan</button>`
+            );
+        }
+
+        function executeClearAdminLogs() {
+            if (!isAdminUser()) return;
+            appState.activityLogs = [];
+            recordActivityLog("ADMIN_AKUN", "Admin membersihkan riwayat log aktivitas.");
+            saveState(true);
+            closeModal();
+            renderAdminActivityLogs();
+            showToast("Log aktivitas dibersihkan.");
+        }
+
         function exportBackupJSON() {
-            if (!isAdminUser()) return showToast("Khusus Administrator.", "error");
             const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -4609,99 +4661,74 @@ service cloud.firestore {
         }
 
         function mergeBackupJSON(event) {
-            if (!isAdminUser()) return showToast("Khusus Administrator.", "error");
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = e => {
                 try {
-                    const incoming = JSON.parse(e.target.result);
-                    let addedSantri = 0;
-                    let updatedSantri = 0;
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported.santriList)) throw new Error("Format JSON tidak valid");
 
-                    if (Array.isArray(incoming.santriList)) {
-                        incoming.santriList.forEach(incS => {
-                            ensureSantriStructure(incS);
-                            const idx = appState.santriList.findIndex(x => x.id === incS.id || (x.nis !== "-" && x.nis === incS.nis && x.nama === incS.nama));
-                            if (idx === -1) {
-                                appState.santriList.push(incS);
-                                addedSantri++;
-                            } else {
-                                if ((incS.updatedAt || 0) >= (appState.santriList[idx].updatedAt || 0)) {
-                                    appState.santriList[idx] = incS;
-                                    updatedSantri++;
-                                }
-                            }
-                        });
-                    }
+                    let added = 0, updated = 0;
+                    imported.santriList.forEach(impS => {
+                        ensureSantriStructure(impS);
+                        const idx = appState.santriList.findIndex(x => x.id === impS.id || (x.nis !== "-" && x.nis === impS.nis));
+                        if (idx === -1) {
+                            appState.santriList.push(impS);
+                            added++;
+                        } else if ((impS.updatedAt || 0) > (appState.santriList[idx].updatedAt || 0)) {
+                            appState.santriList[idx] = impS;
+                            updated++;
+                        }
+                    });
 
-                    if (Array.isArray(incoming.archives)) {
-                        incoming.archives.forEach(incArc => {
-                            if (!appState.archives.some(a => a.id === incArc.id)) {
-                                appState.archives.push(incArc);
-                            }
-                        });
-                    }
-
-                    recordActivityLog("PENGATURAN", `Menggabungkan file JSON (${addedSantri} santri baru, ${updatedSantri} diperbarui)`);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    if (isCloudActive && dbFirestore) pushAllLocalToCloud(true);
+                    recordActivityLog("GABUNG_JSON", `Menggabungkan file JSON (+${added} santri baru, ${updated} diperbarui).`);
+                    saveState(true);
                     renderAll();
-                    showToast(`Berhasil gabung data: +${addedSantri} santri baru, ${updatedSantri} diperbarui.`);
+                    showToast(`Gabung selesai: +${added} santri baru, ${updated} diperbarui!`);
                 } catch (err) {
-                    showToast("File JSON tidak valid: " + err.message, "error");
+                    showToast("Gagal menggabungkan JSON: " + err.message, "error");
                 }
             };
             reader.readAsText(file);
         }
 
         function resetSampleData() {
-            if (!isAdminUser()) return showToast("Khusus Administrator.", "error");
+            if (!isAdminUser()) return;
             openModal(
                 "Muat Ulang Data Contoh?",
-                "Data santri aktif akan dikembalikan ke contoh awal Aliya Hafsa Solanda (Arsip yang sudah tersimpan tidak dihapus).",
+                "Ini akan mereset data aplikasi lokal ke 1 santri contoh awal (Aliya Hafsa Solanda).",
                 `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-                 <button onclick="executeResetSample()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">Muat Data Contoh</button>`
+                 <button onclick="executeResetSample()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Reset Data</button>`
             );
         }
 
         function executeResetSample() {
             if (!isAdminUser()) return;
-            const savedArchives = appState.archives || [];
-            const savedTeachers = appState.teachers || DEFAULT_APP_STATE.teachers;
-            const savedAdmin = appState.adminAccount || DEFAULT_APP_STATE.adminAccount;
             appState = JSON.parse(JSON.stringify(DEFAULT_APP_STATE));
-            appState.archives = savedArchives;
-            appState.teachers = savedTeachers;
-            appState.adminAccount = savedAdmin;
-            appState.santriList.forEach(s => {
-                ensureSantriStructure(s);
-                s.deskripsi = generateAutoDescription(s);
-            });
-            recordActivityLog("PENGATURAN", "Memuat ulang data contoh awal sistem.");
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            if (isCloudActive && dbFirestore) pushAllLocalToCloud(true);
+            appState.santriList.forEach(s => { s.deskripsi = generateAutoDescription(s); });
+            saveState(true);
             closeModal();
             renderAll();
             showToast("Data contoh berhasil dimuat ulang.");
         }
 
         // =========================================================================
-        // 15. UTILITAS NAVIGASI TAB SIDEBAR, MODAL & TOAST
+        // 15. NAVIGASI TAB SIDEBAR & KOMPONEN UI
         // =========================================================================
         const TAB_TITLES = {
             input: "Input Nilai Santri",
-            preview: "Pratinjau & Cetak Rapor (A4)",
-            santri: "Daftar Santri & Rekapitulasi Leger",
-            archive: "Arsip Rapor Semester",
-            settings: "Pengaturan Sekolah & Periode Global",
+            preview: "Pratinjau & Cetak Rapor",
+            santri: "Daftar Santri & Rekap",
+            archive: "Arsip Semester & TP",
+            settings: "Pengaturan Sekolah & Periode",
             admin: "Panel Kontrol Administrator"
         };
 
         function switchTab(tabName) {
-            // Proteksi ketat agar akun Guru tidak dapat membuka tab Pengaturan maupun Panel Admin
-            if ((tabName === 'admin' || tabName === 'settings') && !isAdminUser()) {
-                return showToast("Menu ini khusus untuk Administrator.", "error");
+            if ((tabName === 'settings' || tabName === 'admin') && !isAdminUser()) {
+                showToast("Akses ditolak: Menu ini khusus Administrator.", "error");
+                tabName = 'input';
             }
 
             ['input', 'preview', 'santri', 'archive', 'settings', 'admin'].forEach(t => {
@@ -4714,17 +4741,20 @@ service cloud.firestore {
                 } else {
                     sec.classList.add('hidden');
                     if (t === 'admin') {
-                        btn.className = `nav-tab ${isAdminUser() ? '' : 'hidden'} w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300 hover:bg-emerald-800/70 transition flex items-center gap-3 border border-amber-400/30`;
-                    } else if (t === 'settings') {
-                        btn.className = `nav-tab ${isAdminUser() ? '' : 'hidden'} w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-3`;
+                        btn.className = "nav-tab w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300 hover:bg-emerald-800/70 transition flex items-center gap-3 border border-amber-400/30";
                     } else {
                         btn.className = "nav-tab w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 transition flex items-center gap-3";
+                    }
+                    if ((t === 'settings' || t === 'admin') && !isAdminUser()) {
+                        btn.classList.add('hidden');
                     }
                 }
             });
 
-            const topTitle = document.getElementById('topbar-page-title');
-            if (topTitle) topTitle.textContent = TAB_TITLES[tabName] || "E-Rapor Learning Qur'an";
+            const titleEl = document.getElementById('topbar-page-title');
+            if (titleEl && TAB_TITLES[tabName]) {
+                titleEl.textContent = TAB_TITLES[tabName];
+            }
 
             if (window.innerWidth < 1024) {
                 closeMobileSidebar();
@@ -4749,20 +4779,13 @@ service cloud.firestore {
         }
 
         let toastTimer = null;
-        function showToast(msg, type = 'success') {
+        function showToast(msg, type = "success") {
             const toast = document.getElementById('app-toast');
             const icon = document.getElementById('app-toast-icon');
-            const text = document.getElementById('app-toast-msg');
-            text.textContent = msg;
-
-            if (type === 'error') {
-                toast.className = "no-print fixed bottom-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold text-white bg-rose-700 flex items-center gap-2";
-                icon.className = "fa-solid fa-circle-exclamation";
-            } else {
-                toast.className = "no-print fixed bottom-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold text-white bg-emerald-800 flex items-center gap-2";
-                icon.className = "fa-solid fa-circle-check";
-            }
-
+            const msgEl = document.getElementById('app-toast-msg');
+            msgEl.textContent = msg;
+            toast.className = `no-print fixed bottom-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold text-white flex items-center gap-2 transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-800'}`;
+            icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
             toast.classList.remove('hidden');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
