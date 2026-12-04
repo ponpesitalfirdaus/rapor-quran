@@ -2096,18 +2096,6 @@ service cloud.firestore {
                         </tbody>
                     </table>
 
-                    <!-- KOTAK TASMI' (KOLOM SERTIF DIHAPUS) -->
-                    <div style="margin-bottom:7px;">
-                        <table class="rapor-table" style="width:45%;">
-                            <thead>
-                                <tr><th style="font-size:10.5px;">${s.tasmiLabel || "TASMI' Juz 30"}</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td style="text-align:center; padding:5px; font-weight:bold; font-size:11.5px;">${s.tasmiNilai || "-"}</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-
                     <!-- KOTAK DESKRIPSI -->
                     <table class="rapor-table" style="margin-bottom:7px;">
                         <thead>
@@ -2126,48 +2114,54 @@ service cloud.firestore {
                         </tbody>
                     </table>
 
-                    <!-- TABEL ABSENSI KEHADIRAN (JAM SEKOLAH & JAM PONDOK - SESUAI GAMBAR 2) -->
+                    <!-- TABEL ABSENSI KEHADIRAN & TASMI' (OPSI 2 - MENYATU DI SAMPING KOLOM KEHADIRAN) -->
                     <table class="rapor-table" style="margin-bottom:9px;">
                         <tbody>
                             <tr>
-                                <td rowspan="4" style="width:44%; text-align:center; font-weight:normal;">
+                                <td rowspan="4" style="width:36%; text-align:center; font-weight:normal;">
                                     Absensi Kehadiran pada Jam Sekolah<br>(Total Pertemuan ${absSch.total ?? 80}x)
                                 </td>
-                                <td colspan="2" style="width:26%; text-align:center;">Jumlah Kehadiran</td>
-                                <td style="width:30%; text-align:left; padding-left:8px;">${absSch.hadir ?? 80}</td>
+                                <td colspan="2" style="width:24%; text-align:center;">Jumlah Kehadiran</td>
+                                <td style="width:14%; text-align:center;">${absSch.hadir ?? 80}</td>
+                                <td style="width:26%; text-align:center; font-weight:bold; font-size:10.5px;">
+                                    ${s.tasmiLabel || "TASMI' Juz 30"}
+                                </td>
                             </tr>
                             <tr>
-                                <td rowspan="3" style="width:15%; text-align:center;">Tidak Hadir</td>
-                                <td style="width:11%; text-align:left;">Izin</td>
-                                <td style="text-align:left; padding-left:8px;">${absSch.izin ?? 0}</td>
+                                <td rowspan="3" style="width:14%; text-align:center;">Tidak Hadir</td>
+                                <td style="width:10%; text-align:left;">Izin</td>
+                                <td style="text-align:center;">${absSch.izin ?? 0}</td>
+                                <td rowspan="7" style="text-align:center; vertical-align:middle; font-weight:bold; font-size:20px;">
+                                    ${s.tasmiNilai || "-"}
+                                </td>
                             </tr>
                             <tr>
                                 <td style="text-align:left;">Sakit</td>
-                                <td style="text-align:left; padding-left:8px;">${absSch.sakit ?? 0}</td>
+                                <td style="text-align:center;">${absSch.sakit ?? 0}</td>
                             </tr>
                             <tr>
                                 <td style="text-align:left;">Alpa</td>
-                                <td style="text-align:left; padding-left:8px;">${absSch.alpa ?? 0}</td>
+                                <td style="text-align:center;">${absSch.alpa ?? 0}</td>
                             </tr>
                             <tr>
                                 <td rowspan="4" style="text-align:center; font-weight:normal;">
                                     Absensi Kehadiran pada Jam Pondok<br>(Total Pertemuan ${absPnd.total ?? 80}x)
                                 </td>
                                 <td colspan="2" style="text-align:center;">Jumlah Kehadiran</td>
-                                <td style="text-align:left; padding-left:8px;">${absPnd.hadir ?? 80}</td>
+                                <td style="text-align:center;">${absPnd.hadir ?? 80}</td>
                             </tr>
                             <tr>
                                 <td rowspan="3" style="text-align:center;">Tidak Hadir</td>
                                 <td style="text-align:left;">Izin</td>
-                                <td style="text-align:left; padding-left:8px;">${absPnd.izin ?? 0}</td>
+                                <td style="text-align:center;">${absPnd.izin ?? 0}</td>
                             </tr>
                             <tr>
                                 <td style="text-align:left;">Sakit</td>
-                                <td style="text-align:left; padding-left:8px;">${absPnd.sakit ?? 0}</td>
+                                <td style="text-align:center;">${absPnd.sakit ?? 0}</td>
                             </tr>
                             <tr>
                                 <td style="text-align:left;">Alpa</td>
-                                <td style="text-align:left; padding-left:8px;">${absPnd.alpa ?? 0}</td>
+                                <td style="text-align:center;">${absPnd.alpa ?? 0}</td>
                             </tr>
                         </tbody>
                     </table>
